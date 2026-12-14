@@ -39,15 +39,16 @@ Update: unpack the new archive over the old folder, then `occ app:disable ncadmi
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `status` | version, confirmation state, allowed `config.php` keys |
+| GET | `status` | version, confirmation state, allowed `config.php` keys (keys for admins only) |
+| GET | `me` | rights of the calling account: admin, delegated admin, group-admin groups, delegated settings keys (0.2.0+) |
 | POST | `confirm` | set `last-password-confirm` for the current session (30 min) |
-| GET | `config/apps/{app}` | all app config values of one app in one request |
+| GET | `config/apps/{app}` | app config values of one app in one request; non-admins get only keys of their delegated settings |
 | GET | `system` | allowed `config.php` keys with types (secrets are masked) |
 | PUT | `system/{key}` | write a value (`value` as a string; arrays as JSON) |
 | DELETE | `system/{key}` | delete a key (back to the default) |
 | POST | `mail/test` | send a test e-mail to the current admin |
 
-All endpoints require a member of the `admin` group (`NoAdminRequired` is intentionally not used).
+`system`, `system/{key}` and `mail/test` require a member of the `admin` group. Since 0.2.0, `status`, `me`, `confirm` and `config/apps/{app}` are also open to group admins and delegated admins: each checks the account's rights itself, and `confirm` is refused to accounts without any administration rights. What such an account may actually change is still enforced by Nextcloud's own Provisioning API.
 
 ### Security
 

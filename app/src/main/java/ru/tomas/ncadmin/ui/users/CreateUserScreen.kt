@@ -55,21 +55,26 @@ data class CreateUserState(
     val quotaCustom: String = "10 GB",
     val groups: Set<String> = emptySet(),
     val allGroups: List<NcGroup> = emptyList(),
+    /** Администратор групп обязан добавить нового пользователя хотя бы в одну свою группу. */
+    val requireGroup: Boolean = false,
     val busy: Boolean = false,
     val error: String? = null,
     val createdId: String? = null,
 ) {
     val valid: Boolean
-        get() = userId.isNotBlank() && (password.isEmpty() || password.length >= 8) && (password.isNotEmpty() || email.contains("@"))
+        get() = userId.isNotBlank() && (password.isEmpty() || password.length >= 8) && (password.isNotEmpty() || email.contains("@")) &&
+            (!requireGroup || groups.isNotEmpty())
 }
 
 class CreateUserViewModel(private val container: AppContainer) : ViewModel() {
     val state = MutableStateFlow(CreateUserState())
 
     init {
+        val role = container.accounts.current?.role
+        state.update { it.copy(requireGroup = role?.canManageAllUsers == false) }
         viewModelScope.launch {
             runCatching { container.requireSession().groups.list() }
-                .onSuccess { g -> state.update { it.copy(allGroups = g) } }
+                .onSuccess { g -> state.update { it.copy(allGroups = g.filter { gr -> role?.canAccessGroup(gr.id) ?: true }) } }
         }
     }
 
@@ -162,6 +167,9 @@ fun CreateUserScreen(
             }
 
             Text(stringResource(R.string.user_groups), style = MaterialTheme.typography.titleSmall)
+            if (s.requireGroup && s.groups.isEmpty()) {
+                Text(L.s(R.string.create_user_pick_own_group), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 s.allGroups.forEach { g ->
                     FilterChip(selected = g.id in s.groups, onClick = { vm.toggleGroup(g.id) }, label = { Text(g.displayName) })

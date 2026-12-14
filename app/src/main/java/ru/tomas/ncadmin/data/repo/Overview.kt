@@ -19,10 +19,11 @@ data class Overview(
  * Загружает сводку параллельно. Падает только если не удалось получить пользователей
  * (это значит, что сервер недоступен); остальные части необязательны.
  */
-suspend fun Session.loadOverview(sample: Int = 200): Overview = coroutineScope {
+suspend fun Session.loadOverview(sample: Int = 200, role: AdminRole = account.role): Overview = coroutineScope {
     val companionJob = async { runCatching { companion.status() }.getOrNull() }
-    val statsJob = async { runCatching { server.stats() }.getOrDefault(ServerStats()) }
-    val groupsJob = async { runCatching { groups.list().size }.getOrNull() }
+    // serverinfo доступен только администраторам
+    val statsJob = async { if (role.isAdmin) runCatching { server.stats() }.getOrDefault(ServerStats()) else ServerStats() }
+    val groupsJob = async { runCatching { groups.list().count { role.canAccessGroup(it.id) } }.getOrNull() }
     val list = users.list(limit = sample)
     val alerts = list
         .filter { u -> (u.quota.relative ?: 0.0) >= 95.0 && !u.quota.isUnlimited }

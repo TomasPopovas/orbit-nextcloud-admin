@@ -6,21 +6,30 @@ namespace OCA\NcAdminApi\Controller;
 
 use OCA\NcAdminApi\AppInfo\Application;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\ISession;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Mail\IMailer;
+use OCP\Settings\IDelegatedSettings;
+use OCP\Settings\IManager as ISettingsManager;
 
 /**
- * Admin-only OCS API for the NC Admin Android client.
+ * OCS API for the Orbit Android client.
  *
- * None of the methods carry #[NoAdminRequired], so the AppFramework security
- * middleware rejects every non-admin caller before the controller runs.
+ * config.php and test-mail endpoints are admin-only: they carry no #[NoAdminRequired],
+ * so the AppFramework security middleware rejects every non-admin caller.
+ * status, me, confirm and getAppConfig are also open to accounts with limited admin
+ * rights (group admins, delegated admins, delegated settings sections); each of them
+ * checks those rights itself. Everything they allow is still enforced by Nextcloud's
+ * own APIs (Provisioning API checks group-admin and delegation rights on every call).
  * CSRF is covered by the standard "OCS-APIRequest: true" header rule.
  */
 class ApiController extends OCSController {
@@ -102,14 +111,19 @@ class ApiController extends OCSController {
         private ITimeFactory $timeFactory,
         private IUserSession $userSession,
         private IMailer $mailer,
+        private IGroupManager $groupManager,
+        private ISettingsManager $settingsManager,
     ) {
         parent::__construct($appName, $request);
     }
 
     /**
      * GET /api/v1/status — companion version and confirmation state.
+     * Open to every signed-in account; config.php keys are listed for admins only.
      */
+    #[NoAdminRequired]
     public function status(): DataResponse {
+        $isAdmin = $this->isAdmin();
         $last = (int)$this->session->get('last-password-confirm');
         $now = $this->timeFactory->getTime();
         return new DataResponse([
@@ -119,8 +133,32 @@ class ApiController extends OCSController {
             'user'           => $this->userSession->getUser()?->getUID(),
             'confirmed'      => $last > 0 && ($now - $last) < self::CONFIRM_TTL,
             'confirmedUntil' => $last > 0 ? $last + self::CONFIRM_TTL : 0,
-            'systemKeys'     => array_keys(self::SYSTEM_KEYS),
-            'readOnlyKeys'   => array_keys(self::READ_ONLY_KEYS),
+            'systemKeys'     => $isAdmin ? array_keys(self::SYSTEM_KEYS) : [],
+            'readOnlyKeys'   => $isAdmin ? array_keys(self::READ_ONLY_KEYS) : [],
+        ]);
+    }
+
+    /**
+     * GET /api/v1/me — administration rights of the calling account.
+     *
+     * isDelegatedAdmin: user management is delegated (Administration privileges → Users);
+     * subadminGroups:   groups the account administers;
+     * authorizedAppConfig: app config keys (exact names or /regex/) of delegated settings
+     *                      sections — the same rules the Provisioning API uses on write.
+     */
+    #[NoAdminRequired]
+    public function me(): DataResponse {
+        $user = $this->userSession->getUser();
+        if ($user === null) {
+            return new DataResponse([], Http::STATUS_UNAUTHORIZED);
+        }
+        $isAdmin = $this->groupManager->isAdmin($user->getUID());
+        return new DataResponse([
+            'user'                => $user->getUID(),
+            'isAdmin'             => $isAdmin,
+            'isDelegatedAdmin'    => !$isAdmin && $this->groupManager->isDelegatedAdmin($user->getUID()),
+            'subadminGroups'      => $this->subadminGroups($user),
+            'authorizedAppConfig' => $isAdmin ? new \stdClass() : (object)$this->authorizedAppConfig($user),
         ]);
     }
 
@@ -129,11 +167,17 @@ class ApiController extends OCSController {
      *
      * Core's PasswordConfirmationMiddleware only looks at the
      * `last-password-confirm` session value; an app-password login never sets it.
-     * The caller is already an authenticated admin (enforced by the middleware),
-     * so granting the confirmation to this very session is equivalent to what a
-     * browser admin gets after typing the password again.
+     * The caller is already authenticated and must hold admin rights: admin, delegated
+     * admin, group admin or a delegated settings section. Granting the confirmation to
+     * this very session is equivalent to what the same person gets in the browser after
+     * typing the password again; what they may change is still checked by Nextcloud.
      */
+    #[NoAdminRequired]
     public function confirm(): DataResponse {
+        $user = $this->userSession->getUser();
+        if ($user === null || !$this->hasAdminRights($user)) {
+            return new DataResponse(['message' => 'No administration rights'], Http::STATUS_FORBIDDEN);
+        }
         $now = $this->timeFactory->getTime();
         $this->session->set('last-password-confirm', $now);
         return new DataResponse([
@@ -143,14 +187,31 @@ class ApiController extends OCSController {
     }
 
     /**
-     * GET /api/v1/config/apps/{app} — every app config value of one app in a single call.
+     * GET /api/v1/config/apps/{app} — app config values of one app in a single call.
+     * Admins get every value; other accounts only the keys of their delegated settings sections.
      */
+    #[NoAdminRequired]
     public function getAppConfig(string $app): DataResponse {
         if (!preg_match('/^[a-z0-9_]+$/', $app)) {
             return new DataResponse(['message' => 'Invalid app id'], Http::STATUS_BAD_REQUEST);
         }
+        $user = $this->userSession->getUser();
+        if ($user === null) {
+            return new DataResponse([], Http::STATUS_UNAUTHORIZED);
+        }
         $values = $this->appConfig->getAllValues($app);
-        return new DataResponse(['app' => $app, 'values' => $values]);
+        if (!$this->groupManager->isAdmin($user->getUID())) {
+            $rules = $this->authorizedAppConfig($user)[$app] ?? [];
+            if ($rules === []) {
+                return new DataResponse(['message' => 'No access to this app config'], Http::STATUS_FORBIDDEN);
+            }
+            $values = array_filter(
+                $values,
+                fn ($key) => $this->keyMatches((string)$key, $rules),
+                ARRAY_FILTER_USE_KEY,
+            );
+        }
+        return new DataResponse(['app' => $app, 'values' => (object)$values]);
     }
 
     /**
@@ -237,6 +298,58 @@ class ApiController extends OCSController {
             return new DataResponse(['message' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
         }
         return new DataResponse(['sent' => true, 'to' => $email]);
+    }
+
+    private function isAdmin(): bool {
+        $user = $this->userSession->getUser();
+        return $user !== null && $this->groupManager->isAdmin($user->getUID());
+    }
+
+    /** Admin, delegated admin, group admin or at least one delegated settings section. */
+    private function hasAdminRights(IUser $user): bool {
+        $uid = $user->getUID();
+        return $this->groupManager->isAdmin($uid)
+            || $this->groupManager->isDelegatedAdmin($uid)
+            || $this->groupManager->getSubAdmin()->isSubAdmin($user)
+            || $this->authorizedAppConfig($user) !== [];
+    }
+
+    /** @return list<string> */
+    private function subadminGroups(IUser $user): array {
+        return array_values(array_map(
+            fn ($group) => $group->getGID(),
+            $this->groupManager->getSubAdmin()->getSubAdminsGroups($user),
+        ));
+    }
+
+    /**
+     * App config keys the account may change through delegated settings sections,
+     * as app => list of exact key names or /regex/ — the rules of
+     * IDelegatedSettings::getAuthorizedAppConfig().
+     *
+     * @return array<string, list<string>>
+     */
+    private function authorizedAppConfig(IUser $user): array {
+        $out = [];
+        foreach ($this->settingsManager->getAllAllowedAdminSettings($user) as $setting) {
+            if (!($setting instanceof IDelegatedSettings)) {
+                continue;
+            }
+            foreach ($setting->getAuthorizedAppConfig() as $app => $rules) {
+                $out[$app] = array_values(array_unique(array_merge($out[$app] ?? [], (array)$rules)));
+            }
+        }
+        return $out;
+    }
+
+    /** Same matching as the Provisioning API: exact name or a /regex/. */
+    private function keyMatches(string $key, array $rules): bool {
+        foreach ($rules as $rule) {
+            if ($rule === $key || (str_starts_with($rule, '/') && @preg_match($rule, $key) === 1)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 403 for keys that may only be changed on the server, null otherwise. */

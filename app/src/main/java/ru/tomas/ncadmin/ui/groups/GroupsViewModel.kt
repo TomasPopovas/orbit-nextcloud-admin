@@ -45,7 +45,11 @@ class GroupsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             try {
-                val list = groups.list().sortedWith(compareBy({ !it.isProtected }, { it.displayName.lowercase() }))
+                // Администратору групп сервер отдаёт все группы — показываем только его группы
+                val role = container.accounts.current?.role
+                val list = groups.list()
+                    .filter { role?.canAccessGroup(it.id) ?: true }
+                    .sortedWith(compareBy({ !it.isProtected }, { it.displayName.lowercase() }))
                 _state.update { it.copy(loading = false, groups = list) }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

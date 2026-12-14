@@ -65,6 +65,9 @@ import ru.tomas.ncadmin.data.AppContainer
 import ru.tomas.ncadmin.data.api.NcUser
 import ru.tomas.ncadmin.data.repo.CompanionStatus
 import ru.tomas.ncadmin.data.repo.ServerStats
+import ru.tomas.ncadmin.data.repo.AdminRole
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
+import ru.tomas.ncadmin.ui.common.roleLabel
 import ru.tomas.ncadmin.data.repo.loadOverview
 import ru.tomas.ncadmin.widget.OverviewWidget
 import ru.tomas.ncadmin.ui.common.formatBytes
@@ -115,7 +118,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                val o = container.requireSession().loadOverview()
+                val role = container.refreshRole() ?: acc?.role ?: AdminRole()
+                val o = container.requireSession().loadOverview(role = role)
                 state.update {
                     it.copy(
                         loading = false,
@@ -151,6 +155,7 @@ fun HomeScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val p = Glass.colors
     val theme = LocalThemeState.current
+    val role = LocalAdminRole.current
     val columns = if (LocalConfiguration.current.screenWidthDp >= 600) 4 else 2
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
@@ -167,6 +172,7 @@ fun HomeScreen(
                 subtitle = listOfNotNull(
                     state.version.takeIf { it.isNotBlank() }?.let { "Nextcloud $it" },
                     state.me.takeIf { it.isNotBlank() },
+                    roleLabel(role).takeIf { role.isLimited },
                 ).joinToString(" · ").ifBlank { null },
                 modifier = Modifier.statusBarsPadding().padding(top = 8.dp),
             ) {
@@ -183,7 +189,7 @@ fun HomeScreen(
         }
 
         item {
-            Reveal(shown, 0) { StatusCard(state) }
+            Reveal(shown, 0) { StatusCard(state, showServerStats = role.isAdmin) }
         }
 
         val attention = buildList<@Composable () -> Unit> {
@@ -238,13 +244,20 @@ fun HomeScreen(
                 modifier = Modifier.padding(start = 6.dp, top = 4.dp),
             )
         }
-        val tiles = listOf(
-            Tile(L.s(R.string.nav_users), state.stats.users?.let { L.s(R.string.tile_users_count, it) } ?: L.s(R.string.tile_users_sub), Icons.Rounded.People, onUsers),
-            Tile(L.s(R.string.nav_groups), state.groups?.let { L.s(R.string.tile_groups_count, it) } ?: L.s(R.string.tile_groups_sub), Icons.Rounded.Groups, onGroups),
-            Tile(L.s(R.string.apps_title), L.s(R.string.tile_apps_sub), Icons.Rounded.Apps, onApps),
-            Tile("config.php", L.s(R.string.tile_config_sub), Icons.Rounded.Code, onSystem),
-            Tile(L.s(R.string.section_settings), L.s(R.string.tile_settings_sub), Icons.Rounded.Tune, onSettings),
-        )
+        // Разделы, на которые у учётной записи есть права
+        val tiles = buildList {
+            if (role.canManageUsers) {
+                add(Tile(L.s(R.string.nav_users), state.stats.users?.let { L.s(R.string.tile_users_count, it) } ?: L.s(R.string.tile_users_sub), Icons.Rounded.People, onUsers))
+                add(Tile(L.s(R.string.nav_groups), state.groups?.let { L.s(R.string.tile_groups_count, it) } ?: L.s(R.string.tile_groups_sub), Icons.Rounded.Groups, onGroups))
+            }
+            if (role.isAdmin) {
+                add(Tile(L.s(R.string.apps_title), L.s(R.string.tile_apps_sub), Icons.Rounded.Apps, onApps))
+                add(Tile("config.php", L.s(R.string.tile_config_sub), Icons.Rounded.Code, onSystem))
+            }
+            if (role.hasSettings) {
+                add(Tile(L.s(R.string.section_settings), L.s(R.string.tile_settings_sub), Icons.Rounded.Tune, onSettings))
+            }
+        }
         tiles.chunked(columns).forEachIndexed { rowIndex, row ->
             item {
                 Reveal(shown, 2 + rowIndex) {
@@ -273,7 +286,7 @@ private fun TileCard(t: Tile, modifier: Modifier) {
 }
 
 @Composable
-private fun StatusCard(state: HomeUiState) {
+private fun StatusCard(state: HomeUiState, showServerStats: Boolean) {
     val p = Glass.colors
     val ok = state.error == null
     GlassCard(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), contentPadding = PaddingValues(20.dp)) {
@@ -315,8 +328,13 @@ private fun StatusCard(state: HomeUiState) {
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Metric(L.s(R.string.nav_users), state.stats.users?.toString() ?: state.sampled.takeIf { it > 0 }?.toString() ?: "—", Modifier.weight(1f))
-            Metric(L.s(R.string.metric_active), state.stats.active24h?.toString() ?: "—", Modifier.weight(1f))
-            Metric(L.s(R.string.metric_free), state.stats.freeBytes?.let { formatBytes(it) } ?: "—", Modifier.weight(1f))
+            if (showServerStats) {
+                // serverinfo доступен только администраторам
+                Metric(L.s(R.string.metric_active), state.stats.active24h?.toString() ?: "—", Modifier.weight(1f))
+                Metric(L.s(R.string.metric_free), state.stats.freeBytes?.let { formatBytes(it) } ?: "—", Modifier.weight(1f))
+            } else {
+                Metric(L.s(R.string.nav_groups), state.groups?.toString() ?: "—", Modifier.weight(1f))
+            }
         }
     }
 }

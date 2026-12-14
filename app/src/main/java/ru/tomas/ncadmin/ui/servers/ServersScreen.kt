@@ -1,6 +1,7 @@
 package ru.tomas.ncadmin.ui.servers
 
 import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.ui.common.roleLabel
 import ru.tomas.ncadmin.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -166,6 +167,7 @@ fun ServersScreen(
                         subtitle = buildString {
                             append(acc.displayName.ifBlank { acc.loginName })
                             if (version.isNotBlank()) append(" · Nextcloud ").append(version)
+                            if (acc.role.isLimited) append(" · ").append(roleLabel(acc.role))
                         },
                         leading = {
                             IconBadge(

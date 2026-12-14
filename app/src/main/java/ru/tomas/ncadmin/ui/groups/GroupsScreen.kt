@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.groups
 
+import androidx.compose.material.icons.rounded.Lock
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,7 +66,15 @@ fun GroupsScreen(
     selectedId: String? = null,
     vm: GroupsViewModel = viewModel(factory = ncFactory { c, _ -> GroupsViewModel(c) }),
 ) {
+    // Учётная запись без прав на пользователей (например, только делегированные настройки)
+    if (!LocalAdminRole.current.canManageUsers) {
+        Box(Modifier.fillMaxSize()) {
+            GlassEmpty(L.s(R.string.no_rights_here), Modifier.align(Alignment.Center), icon = Icons.Rounded.Lock)
+        }
+        return
+    }
     val state by vm.state.collectAsStateWithLifecycle()
+    val role = LocalAdminRole.current
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     val reserve = LocalBottomReserve.current
     var showCreate by remember { mutableStateOf(false) }
@@ -101,15 +111,17 @@ fun GroupsScreen(
             }
             item { Spacer(Modifier.navigationBarsPadding().height(reserve + 72.dp)) }
         }
-        GlassFab(
-            Icons.Rounded.GroupAdd,
-            stringResource(R.string.groups_new),
-            onClick = { showCreate = true },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 20.dp, bottom = reserve + 8.dp),
-        )
+        if (role.canManageGroups) {
+            GlassFab(
+                Icons.Rounded.GroupAdd,
+                stringResource(R.string.groups_new),
+                onClick = { showCreate = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(end = 20.dp, bottom = reserve + 8.dp),
+            )
+        }
         GlassSnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).statusBarsPadding())
     }
 

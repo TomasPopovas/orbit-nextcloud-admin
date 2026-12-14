@@ -450,6 +450,10 @@ object DemoServer : Interceptor {
                         put("confirmedUntil", System.currentTimeMillis() / 1000 + 1800)
                         put("systemKeys", strings(SYSTEM_TYPES.keys.toList()))
                     }
+                    rest == listOf("me") -> 200 to buildJsonObject {
+                        put("user", LOGIN); put("isAdmin", true); put("isDelegatedAdmin", false)
+                        put("subadminGroups", strings(emptyList())); putJsonObject("authorizedAppConfig") {}
+                    }
                     rest == listOf("confirm") -> 200 to buildJsonObject {
                         put("confirmed", true); put("confirmedUntil", System.currentTimeMillis() / 1000 + 1800)
                     }

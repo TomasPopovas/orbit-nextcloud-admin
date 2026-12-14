@@ -12,7 +12,9 @@ import ru.tomas.ncadmin.data.auth.Account
 import ru.tomas.ncadmin.data.demo.DemoServer
 import ru.tomas.ncadmin.data.auth.AccountStore
 import ru.tomas.ncadmin.data.auth.LoginFlow
+import ru.tomas.ncadmin.data.repo.AdminRole
 import ru.tomas.ncadmin.data.repo.AppConfigRepository
+import ru.tomas.ncadmin.data.repo.loadRole
 import ru.tomas.ncadmin.data.repo.AppsRepository
 import ru.tomas.ncadmin.data.repo.CompanionRepository
 import ru.tomas.ncadmin.data.repo.GroupsRepository
@@ -68,6 +70,15 @@ class AppContainer(context: Context) {
         }
 
     fun requireSession(): Session = session ?: error(L.s(R.string.err_no_account))
+
+    /** Права текущего аккаунта на сервере; если изменились — сохраняются в аккаунт. */
+    suspend fun refreshRole(): AdminRole? {
+        val s = session ?: return null
+        val role = runCatching { s.loadRole() }.getOrNull() ?: return null
+        val acc = accounts.current
+        if (acc != null && acc.id == s.account.id && acc.role != role) accounts.update(acc.copy(role = role))
+        return role
+    }
 
     /** Временная сессия для проверки учётных данных до сохранения аккаунта. */
     fun probeSession(account: Account): Session = Session(account, http)

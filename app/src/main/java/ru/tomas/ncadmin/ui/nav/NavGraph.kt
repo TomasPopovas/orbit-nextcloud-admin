@@ -2,6 +2,8 @@ package ru.tomas.ncadmin.ui.nav
 
 import ru.tomas.ncadmin.L
 import ru.tomas.ncadmin.LaunchOptions
+import ru.tomas.ncadmin.data.repo.AdminRole
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.R
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -41,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -197,6 +200,10 @@ fun NcAdminNavHost() {
         }
     }
 
+    val accountList by container.accounts.accounts.collectAsState()
+    val currentId by container.accounts.currentId.collectAsState()
+    val role = accountList.firstOrNull { it.id == currentId }?.role ?: AdminRole()
+    CompositionLocalProvider(LocalAdminRole provides role) {
     GlassBackground {
         if (wide && inApp) {
             Row(
@@ -232,6 +239,7 @@ fun NcAdminNavHost() {
                 }
             }
         }
+    }
     }
 }
 

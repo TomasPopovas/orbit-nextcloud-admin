@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.users
 
+import androidx.compose.material.icons.rounded.Lock
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +59,13 @@ fun UsersScreen(
     selectedId: String? = null,
     vm: UsersViewModel = viewModel(factory = ncFactory { c, _ -> UsersViewModel(c) }),
 ) {
+    // Учётная запись без прав на пользователей (например, только делегированные настройки)
+    if (!LocalAdminRole.current.canManageUsers) {
+        Box(Modifier.fillMaxSize()) {
+            GlassEmpty(L.s(R.string.no_rights_here), Modifier.align(Alignment.Center), icon = Icons.Rounded.Lock)
+        }
+        return
+    }
     val state by vm.state.collectAsStateWithLifecycle()
     val p = Glass.colors
     val reserve = LocalBottomReserve.current

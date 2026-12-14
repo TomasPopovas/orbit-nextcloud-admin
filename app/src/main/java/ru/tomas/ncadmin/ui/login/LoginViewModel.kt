@@ -1,6 +1,7 @@
 package ru.tomas.ncadmin.ui.login
 
 import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.data.repo.loadRole
 import ru.tomas.ncadmin.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -91,11 +92,13 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
                     return@launch
                 }
                 val me = retryNetwork { probe.server.currentUser() }
-                if ("admin" !in me.groups) {
-                    _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_not_admin_short, me.id))) }
+                // Пускаем администраторов, администраторов групп и делегированных администраторов
+                val role = retryNetwork { probe.loadRole(me) }
+                if (!role.hasAnyRights) {
+                    _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_no_rights, me.id))) }
                     return@launch
                 }
-                container.accounts.upsert(candidate.copy(displayName = me.displayNameOrId, serverVersion = info.versionString))
+                container.accounts.upsert(candidate.copy(displayName = me.displayNameOrId, serverVersion = info.versionString, role = role))
                 _state.update { it.copy(phase = LoginPhase.Idle, serverUrl = "") }
                 _events.send(LoginEvent.LoggedIn)
             } catch (e: kotlinx.coroutines.CancellationException) {

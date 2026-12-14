@@ -109,6 +109,7 @@
     <string name="companion_missing_long">Without it, everything is read-only: Nextcloud requires password confirmation for every change, and an app password cannot provide it. Installation: server-app/README.md in the repository.</string>
     <string name="companion_missing_short">Without it, settings and users are read-only</string>
     <string name="companion_will_confirm">Password confirmation will be requested automatically on the first write.</string>
+    <string name="create_user_pick_own_group">Choose at least one of your groups</string>
     <string name="default_value">Default: %1$s</string>
     <string name="empty_value">(empty)</string>
     <string name="err_bad_url">Invalid URL: %1$s</string>
@@ -180,6 +181,7 @@
     <string name="login_checks">Server version, admin group, ncadmin_api</string>
     <string name="login_demo">Explore the demo</string>
     <string name="login_demo_hint">Sample data, nothing leaves the device</string>
+    <string name="login_error_no_rights">Account %1$s has no administration rights (admin, group admin or delegated admin)</string>
     <string name="login_error_not_admin">Account %1$s is not in the admin group. Administrator rights are required.</string>
     <string name="login_error_not_admin_short">Account %1$s is not in the admin group</string>
     <string name="login_error_url">Invalid server address</string>
@@ -206,6 +208,7 @@
     <string name="nav_people">People</string>
     <string name="nav_server">Server</string>
     <string name="nav_users">Users</string>
+    <string name="no_rights_here">Your account has no rights for this section</string>
     <string name="pane_pick_group">Select a group on the left</string>
     <string name="pane_pick_user">Select a user on the left</string>
     <string name="pill_no_companion">no ncadmin_api</string>
@@ -216,6 +219,11 @@
     <string name="reach_offline">offline</string>
     <string name="reach_online">online</string>
     <string name="reset_item">Reset: %1$s</string>
+    <string name="role_admin">Administrator</string>
+    <string name="role_delegated">Delegated admin</string>
+    <string name="role_groupadmin">Group admin</string>
+    <string name="role_groups_line">Group admin: %1$s</string>
+    <string name="role_settings_only">Delegated settings</string>
     <string name="saved">Saved</string>
     <string name="saved_item">Saved: %1$s</string>
     <string name="section_settings">Settings</string>
@@ -227,6 +235,7 @@
     <string name="servers_remove_title">Remove server?</string>
     <string name="servers_sub">Pick a server to work with or add a new one</string>
     <string name="servers_title">Servers</string>
+    <string name="setting_readonly_for_you">Read-only for your account</string>
     <string name="status_checking">Checking server…</string>
     <string name="status_offline">Server unreachable</string>
     <string name="status_online">Server online</string>

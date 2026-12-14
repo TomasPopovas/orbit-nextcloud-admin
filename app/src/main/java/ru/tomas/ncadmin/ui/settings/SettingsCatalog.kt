@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.data.repo.AdminRole
 import ru.tomas.ncadmin.L
 import ru.tomas.ncadmin.R
 
@@ -164,3 +165,11 @@ object SettingsCatalog {
 
     fun byId(id: String): SettingsSection? = sections.firstOrNull { it.id == id }
 }
+
+/**
+ * Раздел с учётом прав: администратор видит всё, делегированный — только ключи своих
+ * делегированных разделов (остальные значения companion ему не отдаёт). null — раздел недоступен.
+ */
+fun SettingsSection.forRole(role: AdminRole): SettingsSection? =
+    if (role.isAdmin) this
+    else copy(specs = specs.filter { !it.readOnly && role.canEditSetting(it.app, it.key) }).takeIf { it.specs.isNotEmpty() }

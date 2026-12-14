@@ -108,6 +108,7 @@
     <string name="companion_missing_long">Ohne sie ist alles schreibgeschützt: Nextcloud verlangt für jede Änderung eine Passwortbestätigung, die ein App-Passwort nicht liefern kann. Installation: server-app/README.md im Repository.</string>
     <string name="companion_missing_short">Ohne sie sind Einstellungen und Benutzer schreibgeschützt</string>
     <string name="companion_will_confirm">Die Passwortbestätigung wird beim ersten Schreibvorgang automatisch angefordert.</string>
+    <string name="create_user_pick_own_group">Wählen Sie mindestens eine Ihrer Gruppen</string>
     <string name="default_value">Standard: %1$s</string>
     <string name="empty_value">(leer)</string>
     <string name="err_bad_url">Ungültige URL: %1$s</string>
@@ -179,6 +180,7 @@
     <string name="login_checks">Serverversion, Admin-Gruppe, ncadmin_api</string>
     <string name="login_demo">Demo ausprobieren</string>
     <string name="login_demo_hint">Beispieldaten, nichts verlässt das Gerät</string>
+    <string name="login_error_no_rights">Konto %1$s hat keine Administrationsrechte (Admin, Gruppenadmin oder delegierter Admin)</string>
     <string name="login_error_not_admin">Konto %1$s ist nicht in der Gruppe admin. Administratorrechte sind erforderlich.</string>
     <string name="login_error_not_admin_short">Konto %1$s ist nicht in der Gruppe admin</string>
     <string name="login_error_url">Ungültige Serveradresse</string>
@@ -205,6 +207,7 @@
     <string name="nav_people">Personen</string>
     <string name="nav_server">Server</string>
     <string name="nav_users">Benutzer</string>
+    <string name="no_rights_here">Ihr Konto hat für diesen Bereich keine Rechte</string>
     <string name="pane_pick_group">Wählen Sie links eine Gruppe</string>
     <string name="pane_pick_user">Wählen Sie links einen Benutzer</string>
     <string name="pill_no_companion">ohne ncadmin_api</string>
@@ -215,6 +218,11 @@
     <string name="reach_offline">offline</string>
     <string name="reach_online">online</string>
     <string name="reset_item">Zurückgesetzt: %1$s</string>
+    <string name="role_admin">Administrator</string>
+    <string name="role_delegated">Delegierter Admin</string>
+    <string name="role_groupadmin">Gruppenadmin</string>
+    <string name="role_groups_line">Gruppenadmin: %1$s</string>
+    <string name="role_settings_only">Delegierte Einstellungen</string>
     <string name="saved">Gespeichert</string>
     <string name="saved_item">Gespeichert: %1$s</string>
     <string name="section_settings">Einstellungen</string>
@@ -226,6 +234,7 @@
     <string name="servers_remove_title">Server entfernen?</string>
     <string name="servers_sub">Server auswählen oder neuen hinzufügen</string>
     <string name="servers_title">Server</string>
+    <string name="setting_readonly_for_you">Für Ihr Konto schreibgeschützt</string>
     <string name="status_checking">Prüfe Server…</string>
     <string name="status_offline">Server nicht erreichbar</string>
     <string name="status_online">Server online</string>

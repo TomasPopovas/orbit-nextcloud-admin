@@ -108,6 +108,7 @@
     <string name="companion_missing_long">Без него доступно только чтение: Nextcloud требует подтверждения пароля для любых изменений, а app-пароль его дать не может. Установка: server-app/README.md в репозитории.</string>
     <string name="companion_missing_short">Без него настройки и пользователи доступны только для чтения</string>
     <string name="companion_will_confirm">Подтверждение пароля запросится автоматически при первой записи.</string>
+    <string name="create_user_pick_own_group">Выберите хотя бы одну из своих групп</string>
     <string name="default_value">По умолчанию: %1$s</string>
     <string name="empty_value">(пусто)</string>
     <string name="err_bad_url">Некорректный URL: %1$s</string>
@@ -179,6 +180,7 @@
     <string name="login_checks">Версия сервера, группа admin, ncadmin_api</string>
     <string name="login_demo">Попробовать демо</string>
     <string name="login_demo_hint">Пример данных, ничего не уходит с устройства</string>
+    <string name="login_error_no_rights">У учётной записи %1$s нет прав администрирования (администратор, администратор групп или делегированный администратор)</string>
     <string name="login_error_not_admin">Учётная запись %1$s не входит в группу admin. Нужны права администратора.</string>
     <string name="login_error_not_admin_short">Учётная запись %1$s не входит в группу admin</string>
     <string name="login_error_url">Некорректный адрес сервера</string>
@@ -205,6 +207,7 @@
     <string name="nav_people">Люди</string>
     <string name="nav_server">Сервер</string>
     <string name="nav_users">Пользователи</string>
+    <string name="no_rights_here">У вашей учётной записи нет прав на этот раздел</string>
     <string name="pane_pick_group">Выберите группу слева</string>
     <string name="pane_pick_user">Выберите пользователя слева</string>
     <string name="pill_no_companion">без ncadmin_api</string>
@@ -215,6 +218,11 @@
     <string name="reach_offline">нет связи</string>
     <string name="reach_online">на связи</string>
     <string name="reset_item">Сброшено: %1$s</string>
+    <string name="role_admin">Администратор</string>
+    <string name="role_delegated">Делегированный администратор</string>
+    <string name="role_groupadmin">Администратор групп</string>
+    <string name="role_groups_line">Администратор групп: %1$s</string>
+    <string name="role_settings_only">Делегированные настройки</string>
     <string name="saved">Сохранено</string>
     <string name="saved_item">Сохранено: %1$s</string>
     <string name="section_settings">Параметры</string>
@@ -226,6 +234,7 @@
     <string name="servers_remove_title">Удалить сервер?</string>
     <string name="servers_sub">Выберите сервер для работы или добавьте новый</string>
     <string name="servers_title">Серверы</string>
+    <string name="setting_readonly_for_you">Только чтение для вашей учётной записи</string>
     <string name="status_checking">Проверяю сервер…</string>
     <string name="status_offline">Нет связи с сервером</string>
     <string name="status_online">Сервер на связи</string>

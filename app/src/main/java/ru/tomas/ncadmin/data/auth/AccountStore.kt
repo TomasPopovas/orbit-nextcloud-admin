@@ -46,6 +46,13 @@ class AccountStore(context: Context) {
         setCurrent(account.id)
     }
 
+    /** Обновить сохранённый аккаунт на месте, не меняя порядок и текущий сервер. */
+    fun update(account: Account) {
+        val list = _accounts.value
+        if (list.none { it.id == account.id }) return
+        persist(list.map { if (it.id == account.id) account else it })
+    }
+
     fun remove(id: String) {
         persist(_accounts.value.filterNot { it.id == id })
         if (_currentId.value == id) setCurrent(_accounts.value.firstOrNull()?.id)

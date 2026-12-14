@@ -16,7 +16,7 @@ Small OCS API used by the Orbit Android admin application.
 
 All endpoints require a member of the `admin` group.
     ]]></description>
-    <version>0.1.2</version>
+    <version>0.2.0</version>
     <licence>agpl</licence>
     <author mail="tomas303@gmail.com">Tomas Popovas</author>
     <namespace>NcAdminApi</namespace>

@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -60,7 +61,8 @@ fun SectionScreen(
     sectionId: String,
     onBack: () -> Unit,
 ) {
-    val section = remember(sectionId) { SettingsCatalog.byId(sectionId) }
+    val role = LocalAdminRole.current
+    val section = remember(sectionId, role) { SettingsCatalog.byId(sectionId)?.forRole(role) }
     if (section == null) { ErrorBox(L.s(R.string.unknown_section, sectionId)); return }
     val vm: SectionViewModel = viewModel(key = "section:$sectionId", factory = ncFactory { c, _ -> SectionViewModel(c, section) })
     val state by vm.state.collectAsStateWithLifecycle()
@@ -124,7 +126,8 @@ fun SectionScreen(
             else -> ValueEditDialog(
                 spec = spec, initial = value,
                 onConfirm = { vm.set(spec, it); editing = null },
-                onReset = { vm.reset(spec); editing = null },
+                // Сбросить ключ (удалить из appconfig) может только администратор
+                onReset = if (role.isAdmin) { { vm.reset(spec); editing = null } } else null,
                 onDismiss = { editing = null },
             )
         }
@@ -167,7 +170,7 @@ private fun ValueEditDialog(
     spec: SettingSpec,
     initial: String,
     onConfirm: (String) -> Unit,
-    onReset: () -> Unit,
+    onReset: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var text by remember(spec.id) { mutableStateOf(initial) }
@@ -198,7 +201,7 @@ private fun ValueEditDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onReset) { Text(L.s(R.string.action_reset)) }
+                if (onReset != null) TextButton(onClick = onReset) { Text(L.s(R.string.action_reset)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },

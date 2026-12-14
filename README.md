@@ -42,6 +42,7 @@ Orbit is built with substantial help from an AI coding assistant (Claude). The i
 - **Groups** — members and group admins; create, rename, delete, add and remove members.
 - **Server settings** — sharing, password policy and enforced 2FA, federation, default quota and background jobs, theming, apps on/off, and `config.php` values (mail server, logging, sessions, previews…).
 - **Several servers** — switch between them in one tap, with a live reachability check.
+- **Not only full admins** — group admins and delegated admins can sign in too. Orbit shows only what their account is allowed to do; Nextcloud enforces the same rights on the server.
 - **Safe by design** — settings that could cut the phone off from the server (`maintenance`, `trusted_domains`) are read-only and can be changed on the server only; core apps cannot be disabled from the app.
 - **Liquid-glass interface** — dark and light theme; a sidebar and list + details layout on tablets and unfolded foldables.
 - **English, German and Russian** — follows the system language (or the per-app language on Android 13+).
@@ -64,7 +65,7 @@ Orbit is built with substantial help from an AI coding assistant (Claude). The i
 
 - Android 8.0 or newer
 - Nextcloud **33 or newer**, reachable over HTTPS
-- An account in the `admin` group
+- An admin account, or a group admin / delegated admin account (delegated admins need ncadmin_api 0.2.0 or newer)
 - Optional but recommended: the **ncadmin_api** companion app on the server (see below). Without it everything is read-only, because Nextcloud requires password confirmation for every change and an app password cannot provide it.
 
 ### Install the app
@@ -140,6 +141,7 @@ Orbit entsteht mit umfangreicher Hilfe eines KI-Programmierassistenten (Claude).
 - **Gruppen** — Mitglieder und Gruppenadmins; anlegen, umbenennen, löschen, Mitglieder hinzufügen und entfernen.
 - **Servereinstellungen** — Freigabe, Passwortrichtlinie und erzwungene 2FA, Federation, Standard-Kontingent und Hintergrundjobs, Design, Apps ein/aus sowie `config.php`-Werte (Mailserver, Logging, Sitzungen, Vorschauen…).
 - **Mehrere Server** — Wechsel mit einem Tipp, mit Live-Erreichbarkeitsprüfung.
+- **Nicht nur volle Admins** — auch Gruppenadmins und delegierte Admins können sich anmelden. Orbit zeigt nur, was ihr Konto darf; Nextcloud prüft dieselben Rechte auf dem Server.
 - **Sicher konzipiert** — Einstellungen, die das Telefon vom Server aussperren könnten (`maintenance`, `trusted_domains`), sind schreibgeschützt und nur auf dem Server änderbar; Kern-Apps lassen sich in der App nicht deaktivieren.
 - **Liquid-Glass-Oberfläche** — helles und dunkles Design; Seitenleiste und Liste + Details auf Tablets und aufgeklappten Foldables.
 - **Englisch, Deutsch und Russisch** — folgt der Systemsprache (oder der App-Sprache ab Android 13).
@@ -149,7 +151,7 @@ Orbit entsteht mit umfangreicher Hilfe eines KI-Programmierassistenten (Claude).
 
 - Android 8.0 oder neuer
 - Nextcloud **33 oder neuer**, per HTTPS erreichbar
-- Ein Konto in der Gruppe `admin`
+- Ein Admin-Konto oder ein Konto als Gruppenadmin / delegierter Admin (delegierte Admins benötigen ncadmin_api 0.2.0 oder neuer)
 - Optional, aber empfohlen: die Begleit-App **ncadmin_api** auf dem Server (siehe unten). Ohne sie ist alles schreibgeschützt, weil Nextcloud für jede Änderung eine Passwortbestätigung verlangt, die ein App-Passwort nicht liefern kann.
 
 ### App installieren
@@ -225,6 +227,7 @@ Orbit создаётся с активной помощью ИИ-ассисте�
 - **Группы** — участники и администраторы групп; создание, переименование, удаление, добавление и удаление участников.
 - **Параметры сервера** — общий доступ, политика паролей и обязательная 2FA, федерация, квота по умолчанию и фоновые задания, оформление, включение и выключение приложений, параметры `config.php` (почта, логирование, сессии, превью…).
 - **Несколько серверов** — переключение в одно касание, с проверкой доступности.
+- **Не только полные администраторы** — войти могут и администраторы групп, и делегированные администраторы. Orbit показывает только то, что разрешено их учётной записи; те же права Nextcloud проверяет на сервере.
 - **Безопасность по умолчанию** — параметры, которые могут отрезать телефон от сервера (`maintenance`, `trusted_domains`), доступны только для чтения и меняются только на сервере; системные приложения из Orbit выключить нельзя.
 - **Интерфейс Liquid Glass** — тёмная и светлая тема; боковая панель и режим «список + карточка» на планшетах и раскрытых складных смартфонах.
 - **Английский, немецкий и русский** — по языку системы (или языку приложения в Android 13+).
@@ -234,7 +237,7 @@ Orbit создаётся с активной помощью ИИ-ассисте�
 
 - Android 8.0 или новее
 - Nextcloud **33 или новее**, доступный по HTTPS
-- Учётная запись в группе `admin`
+- Учётная запись администратора, администратора групп или делегированного администратора (делегированным нужен ncadmin_api 0.2.0 или новее)
 - Желательно: companion-приложение **ncadmin_api** на сервере (см. ниже). Без него всё доступно только для чтения: Nextcloud требует подтверждения пароля для любых изменений, а app-пароль его дать не может.
 
 ### Установка приложения
@@ -300,9 +303,6 @@ Planned, no dates. English · Deutsch · Русский
 - **Access control for admins** — the owner sets on the server who may do what in Orbit: full, read-only or custom rights (users, groups, apps, settings sections, `config.php`), with a log of changes made through the app. Applies only to Orbit; in the Nextcloud web interface admins keep their full rights.
 - **Zugriffssteuerung für Admins** — der Eigentümer legt auf dem Server fest, was wer in Orbit darf: volle, schreibgeschützte oder benutzerdefinierte Rechte (Benutzer, Gruppen, Apps, Einstellungsbereiche, `config.php`), mit Protokoll der über die App vorgenommenen Änderungen. Gilt nur für Orbit; in der Nextcloud-Weboberfläche behalten Admins ihre vollen Rechte.
 - **Ограничение прав администраторов** — владелец на сервере задаёт, что кому можно в Orbit: полный доступ, только чтение или выборочные права (пользователи, группы, приложения, разделы настроек, `config.php`), с журналом изменений, сделанных через приложение. Действует только в Orbit; в веб-интерфейсе Nextcloud администраторы сохраняют полные права.
-- **Group admins and delegated admins** — sign-in for group admins and accounts with delegated admin sections, showing only what they are allowed to do.
-- **Gruppenadmins und delegierte Admins** — Anmeldung für Gruppenadmins und Konten mit delegierten Admin-Bereichen; angezeigt wird nur, was erlaubt ist.
-- **Администраторы групп и делегированные администраторы** — вход для администраторов групп и учётных записей с делегированными разделами администрирования; показываются только доступные им действия.
 - **Color schemes** — several accent palettes and dynamic color (Android 12+) in addition to the current dark and light theme.
 - **Farbschemata** — mehrere Akzentpaletten und dynamische Farben (Android 12+) zusätzlich zum aktuellen hellen und dunklen Design.
 - **Цветовые схемы** — несколько акцентных палитр и динамические цвета (Android 12+) в дополнение к текущей тёмной и светлой теме.

@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.groups
 
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +66,7 @@ fun GroupDetailScreen(
     vm: GroupDetailViewModel = viewModel(key = "group:$groupId", factory = ncFactory { c, _ -> GroupDetailViewModel(c, groupId) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val role = LocalAdminRole.current
     val snackbar = remember { SnackbarHostState() }
     var showRename by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
@@ -94,7 +96,8 @@ fun GroupDetailScreen(
                 },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    if (group != null) {
+                    // Переименовывать и удалять группы могут только администратор и делегированный администратор
+                    if (group != null && role.canManageGroups) {
                         IconButton(onClick = { showRename = true }) { Icon(Icons.Default.Edit, stringResource(R.string.group_rename)) }
                         if (!group.isProtected) {
                             IconButton(onClick = { showDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error) }

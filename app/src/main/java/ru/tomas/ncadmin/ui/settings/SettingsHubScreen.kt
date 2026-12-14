@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.settings
 
+import androidx.compose.runtime.remember
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import ru.tomas.ncadmin.R
 import androidx.compose.foundation.layout.Arrangement
@@ -110,6 +112,8 @@ fun SettingsHubScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val p = Glass.colors
+    val role = LocalAdminRole.current
+    val sections = remember(role) { SettingsCatalog.sections.mapNotNull { it.forRole(role) } }
     val chevron: @Composable () -> Unit = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = p.text3) }
 
     LazyColumn(
@@ -125,9 +129,9 @@ fun SettingsHubScreen(
             )
         }
         item { CompanionCard(state, onRecheck = vm::check, onConfirm = vm::confirmNow) }
-        item {
+        if (sections.isNotEmpty()) item {
             GlassSection(L.s(R.string.section_settings)) {
-                SettingsCatalog.sections.forEachIndexed { i, s ->
+                sections.forEachIndexed { i, s ->
                     if (i > 0) GlassDivider(inset = 68.dp)
                     GlassListRow(
                         s.title,
@@ -139,7 +143,8 @@ fun SettingsHubScreen(
                 }
             }
         }
-        item {
+        // Приложения и config.php — только для администраторов
+        if (role.isAdmin) item {
             GlassSection(L.s(R.string.hub_system)) {
                 GlassListRow(
                     L.s(R.string.apps_title),

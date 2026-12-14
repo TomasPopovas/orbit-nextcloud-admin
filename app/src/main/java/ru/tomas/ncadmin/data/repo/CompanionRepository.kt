@@ -57,11 +57,34 @@ class CompanionRepository(private val ocs: OcsClient) {
                 systemKeys = d.stringList("systemKeys"),
             )
         } catch (e: OcsException) {
-            // 404 / 998 — приложение не установлено или выключено
-            if (e.isNotFound || e.ocsStatus == 998) CompanionStatus(installed = false) else throw e
+            // 404 / 998 — приложение не установлено или выключено;
+            // 403 — версия до 0.2.0, которая отвечает только полным администраторам
+            if (e.isNotFound || e.ocsStatus == 998 || e.isForbidden) CompanionStatus(installed = false) else throw e
         }
         lastStatus = st
         return st
+    }
+
+    /**
+     * Права текущей учётной записи (ncadmin_api ≥ 0.2.0). null — companion не установлен
+     * или старой версии без этого эндпоинта.
+     */
+    suspend fun me(): AdminRole? {
+        val d = try {
+            ocs.get("$base/me").obj() ?: return null
+        } catch (e: OcsException) {
+            if (e.isNotFound || e.ocsStatus == 998 || e.isForbidden) return null
+            throw e
+        }
+        val rules = (d["authorizedAppConfig"] as? JsonObject)?.mapValues { (_, v) ->
+            (v as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }.orEmpty()
+        }.orEmpty()
+        return AdminRole(
+            isAdmin = d.bool("isAdmin") ?: false,
+            isDelegatedAdmin = d.bool("isDelegatedAdmin") ?: false,
+            subadminGroups = d.stringList("subadminGroups"),
+            authorizedAppConfig = rules,
+        )
     }
 
     /** Ставит отметку подтверждения пароля для текущей сессии. true — успех. */

@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,6 +80,7 @@ fun UserDetailScreen(
     vm: UserDetailViewModel = viewModel(key = "user:$userId", factory = ncFactory { c, _ -> UserDetailViewModel(c, userId) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val role = LocalAdminRole.current
     val snackbar = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf(Dialog.NONE) }
     var editKey by remember { mutableStateOf("") }
@@ -211,14 +213,16 @@ fun UserDetailScreen(
                     removeConfirmText = { stringResource(R.string.user_remove_from_group, it) },
                 )
 
-                // --- Субадмин ---
-                ChipSection(
-                    title = stringResource(R.string.user_subadmin),
-                    items = user.subadmin,
-                    onAdd = { dialog = Dialog.ADD_SUBADMIN },
-                    onRemove = { vm.removeSubadmin(it) },
-                    removeConfirmText = { L.s(R.string.user_subadmin_remove_confirm, it) },
-                )
+                // --- Субадмин (назначают только администратор и делегированный администратор) ---
+                if (role.canManageGroups) {
+                    ChipSection(
+                        title = stringResource(R.string.user_subadmin),
+                        items = user.subadmin,
+                        onAdd = { dialog = Dialog.ADD_SUBADMIN },
+                        onRemove = { vm.removeSubadmin(it) },
+                        removeConfirmText = { L.s(R.string.user_subadmin_remove_confirm, it) },
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
             }
         }
@@ -257,7 +261,7 @@ fun UserDetailScreen(
         )
         Dialog.ADD_GROUP -> PickGroupDialog(
             title = stringResource(R.string.user_add_to_group),
-            options = state.allGroups.map { it.id }.filterNot { it in user.groups },
+            options = state.allGroups.map { it.id }.filter { role.canAccessGroup(it) }.filterNot { it in user.groups },
             onPick = { vm.addToGroup(it); dialog = Dialog.NONE },
             onDismiss = { dialog = Dialog.NONE },
         )
