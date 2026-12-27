@@ -119,6 +119,7 @@
     <string name="empty_value">（空）</string>
     <string name="err_bad_url">网址无效：%1$s</string>
     <string name="err_companion_required">更改设置需要在服务器上安装 ncadmin_api 应用（见 server-app/README.md）</string>
+    <string name="err_enable_companion">要启用应用，请将服务器上的 ncadmin_api 更新到 0.3.0 或更高版本</string>
     <string name="err_empty_user">cloud/user 响应为空</string>
     <string name="err_forbidden">权限不足</string>
     <string name="err_login_bad_response">login/v2 响应无效</string>

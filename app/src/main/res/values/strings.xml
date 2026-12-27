@@ -120,6 +120,7 @@
     <string name="empty_value">(empty)</string>
     <string name="err_bad_url">Invalid URL: %1$s</string>
     <string name="err_companion_required">Changing settings requires the ncadmin_api app on the server (see server-app/README.md)</string>
+    <string name="err_enable_companion">To enable apps, update ncadmin_api on the server to 0.3.0 or newer</string>
     <string name="err_empty_user">Empty cloud/user response</string>
     <string name="err_forbidden">Insufficient permissions</string>
     <string name="err_login_bad_response">Invalid login/v2 response</string>

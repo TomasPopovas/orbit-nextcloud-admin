@@ -21,6 +21,7 @@ return [
         ['name' => 'api#getSystemConfig',    'url' => '/api/v1/system',            'verb' => 'GET'],
         ['name' => 'api#setSystemConfig',    'url' => '/api/v1/system/{key}',      'verb' => 'PUT'],
         ['name' => 'api#deleteSystemConfig', 'url' => '/api/v1/system/{key}',      'verb' => 'DELETE'],
+        ['name' => 'api#enableApp',          'url' => '/api/v1/apps/{app}/enable', 'verb' => 'POST'],
         ['name' => 'api#testMail',           'url' => '/api/v1/mail/test',         'verb' => 'POST'],
     ],
 ];

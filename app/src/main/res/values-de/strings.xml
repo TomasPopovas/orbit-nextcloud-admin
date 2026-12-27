@@ -119,6 +119,7 @@
     <string name="empty_value">(leer)</string>
     <string name="err_bad_url">Ungültige URL: %1$s</string>
     <string name="err_companion_required">Für Änderungen wird die App ncadmin_api auf dem Server benötigt (siehe server-app/README.md)</string>
+    <string name="err_enable_companion">Zum Aktivieren von Apps ncadmin_api auf dem Server auf 0.3.0 oder neuer aktualisieren</string>
     <string name="err_empty_user">Leere cloud/user-Antwort</string>
     <string name="err_forbidden">Unzureichende Berechtigungen</string>
     <string name="err_login_bad_response">Ungültige login/v2-Antwort</string>

@@ -119,6 +119,7 @@
     <string name="empty_value">(खाली)</string>
     <string name="err_bad_url">अमान्य URL: %1$s</string>
     <string name="err_companion_required">सेटिंग्स बदलने के लिए सर्वर पर ncadmin_api ऐप ज़रूरी है (server-app/README.md देखें)</string>
+    <string name="err_enable_companion">ऐप सक्षम करने के लिए सर्वर पर ncadmin_api को 0.3.0 या नए संस्करण में अपडेट करें</string>
     <string name="err_empty_user">cloud/user का उत्तर खाली है</string>
     <string name="err_forbidden">पर्याप्त अधिकार नहीं हैं</string>
     <string name="err_login_bad_response">login/v2 का उत्तर अमान्य है</string>

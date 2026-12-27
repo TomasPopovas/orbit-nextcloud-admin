@@ -425,7 +425,7 @@ object DemoServer : Interceptor {
                         val (name, summary) = appNames[id] ?: (id to "")
                         200 to buildJsonObject {
                             put("id", id); put("name", name); put("summary", summary)
-                            put("version", if (id == "ncadmin_api") "0.1.2" else "33.0.3")
+                            put("version", if (id == "ncadmin_api") "0.3.0" else "33.0.3")
                         }
                     }
                 }
@@ -449,7 +449,7 @@ object DemoServer : Interceptor {
                 val rest = s.drop(4)
                 return when {
                     rest == listOf("status") -> 200 to buildJsonObject {
-                        put("version", "0.1.2"); put("confirmed", true)
+                        put("version", "0.3.0"); put("confirmed", true)
                         put("confirmedUntil", System.currentTimeMillis() / 1000 + 1800)
                         put("systemKeys", strings(SYSTEM_TYPES.keys.toList()))
                     }

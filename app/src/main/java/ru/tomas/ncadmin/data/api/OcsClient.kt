@@ -32,6 +32,9 @@ class OcsException(
     val isForbidden: Boolean get() = httpCode == 403 || ocsStatus == 403 || ocsStatus == 998
     val isNotFound: Boolean get() = httpCode == 404 || ocsStatus == 404 || ocsStatus == 101
 
+    /** Отказ по правилам доступа Orbit: подтверждать пароль и повторять запрос бессмысленно. */
+    val isOrbitRules: Boolean get() = message == L.s(R.string.err_orbit_rules)
+
     /** Сервер требует подтверждение пароля (PasswordConfirmationRequired). */
     val isPasswordConfirmationRequired: Boolean
         get() = (httpCode == 403 || ocsStatus == 403) &&
@@ -100,7 +103,7 @@ class OcsClient(
             val hook = confirmHook
             // Любой 403 на запись считаем кандидатом на «нужно подтверждение пароля»:
             // текст ошибки может быть локализован, а лишний confirm безвреден.
-            val needsConfirm = e.isPasswordConfirmationRequired || (method != "GET" && e.httpCode == 403)
+            val needsConfirm = e.isPasswordConfirmationRequired || (method != "GET" && e.httpCode == 403 && !e.isOrbitRules)
             if (allowConfirm && needsConfirm && hook != null && hook()) {
                 request(method, path, query, form, allowConfirm = false)
             } else {

@@ -6,8 +6,11 @@ namespace OCA\NcAdminApi\Controller;
 
 use OCA\NcAdminApi\AppInfo\Application;
 use OCA\NcAdminApi\Service\PolicyService;
+use OC\Installer;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -21,6 +24,7 @@ use OCP\IUserSession;
 use OCP\Mail\IMailer;
 use OCP\Settings\IDelegatedSettings;
 use OCP\Settings\IManager as ISettingsManager;
+use Psr\Log\LoggerInterface;
 
 /**
  * OCS API for the Orbit Android client.
@@ -115,6 +119,9 @@ class ApiController extends OCSController {
         private IGroupManager $groupManager,
         private ISettingsManager $settingsManager,
         private PolicyService $policy,
+        private IAppManager $appManager,
+        private Installer $installer,
+        private LoggerInterface $logger,
     ) {
         parent::__construct($appName, $request);
     }
@@ -270,6 +277,29 @@ class ApiController extends OCSController {
         }
         $this->config->deleteSystemValue($key);
         return new DataResponse(['key' => $key, 'deleted' => true]);
+    }
+
+    /**
+     * POST /api/v1/apps/{app}/enable — enable an app that is already on the server.
+     *
+     * The Provisioning API accepts only the account password for this call (strict password
+     * confirmation, Nextcloud 33+), so it always fails with an app password, while disabling
+     * works. The steps are the same as in Apps in the web interface: compatibility check,
+     * database migrations, enable. Nothing is downloaded: a missing app is refused.
+     */
+    #[PasswordConfirmationRequired]
+    public function enableApp(string $app): DataResponse {
+        if ($app === '' || $this->appManager->cleanAppId($app) !== $app || !$this->installer->isDownloaded($app)) {
+            return new DataResponse(['message' => 'The app is not on the server'], Http::STATUS_BAD_REQUEST);
+        }
+        try {
+            $this->installer->installApp($app);
+            $this->appManager->enableApp($app);
+        } catch (\Throwable $e) {
+            $this->logger->error('Could not enable app ' . $app, ['app' => Application::APP_ID, 'exception' => $e]);
+            return new DataResponse(['message' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
+        return new DataResponse(['app' => $app, 'enabled' => true]);
     }
 
     /**

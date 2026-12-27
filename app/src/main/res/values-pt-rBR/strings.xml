@@ -119,6 +119,7 @@
     <string name="empty_value">(vazio)</string>
     <string name="err_bad_url">URL inválido: %1$s</string>
     <string name="err_companion_required">Alterar configurações requer o aplicativo ncadmin_api no servidor (veja server-app/README.md)</string>
+    <string name="err_enable_companion">Para ativar aplicativos, atualize o ncadmin_api no servidor para a versão 0.3.0 ou posterior</string>
     <string name="err_empty_user">Resposta vazia de cloud/user</string>
     <string name="err_forbidden">Permissões insuficientes</string>
     <string name="err_login_bad_response">Resposta de login/v2 inválida</string>

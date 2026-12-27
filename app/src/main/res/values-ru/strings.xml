@@ -119,6 +119,7 @@
     <string name="empty_value">(пусто)</string>
     <string name="err_bad_url">Некорректный URL: %1$s</string>
     <string name="err_companion_required">Для изменения настроек нужно установить на сервере приложение ncadmin_api (см. server-app/README.md)</string>
+    <string name="err_enable_companion">Чтобы включать приложения, обновите ncadmin_api на сервере до 0.3.0 или новее</string>
     <string name="err_empty_user">Пустой ответ cloud/user</string>
     <string name="err_forbidden">Недостаточно прав</string>
     <string name="err_login_bad_response">Неверный ответ login/v2</string>

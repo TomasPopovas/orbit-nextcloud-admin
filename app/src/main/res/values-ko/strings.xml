@@ -119,6 +119,7 @@
     <string name="empty_value">(비어 있음)</string>
     <string name="err_bad_url">잘못된 URL: %1$s</string>
     <string name="err_companion_required">설정을 변경하려면 서버에 ncadmin_api 앱이 필요합니다(server-app/README.md 참조)</string>
+    <string name="err_enable_companion">앱을 활성화하려면 서버의 ncadmin_api를 0.3.0 이상으로 업데이트하세요</string>
     <string name="err_empty_user">cloud/user 응답이 비어 있음</string>
     <string name="err_forbidden">권한이 부족합니다</string>
     <string name="err_login_bad_response">잘못된 login/v2 응답</string>

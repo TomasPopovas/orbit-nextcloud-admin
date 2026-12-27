@@ -119,6 +119,7 @@
     <string name="empty_value">（空）</string>
     <string name="err_bad_url">無効な URL: %1$s</string>
     <string name="err_companion_required">設定の変更にはサーバーに ncadmin_api アプリが必要です（server-app/README.md を参照）</string>
+    <string name="err_enable_companion">アプリを有効にするには、サーバーの ncadmin_api を 0.3.0 以降に更新してください</string>
     <string name="err_empty_user">cloud/user の応答が空です</string>
     <string name="err_forbidden">権限がありません</string>
     <string name="err_login_bad_response">login/v2 の応答が無効です</string>

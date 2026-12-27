@@ -46,9 +46,10 @@ Update: unpack the new archive over the old folder, then `occ app:disable ncadmi
 | GET | `system` | allowed `config.php` keys with types (secrets are masked) |
 | PUT | `system/{key}` | write a value (`value` as a string; arrays as JSON) |
 | DELETE | `system/{key}` | delete a key (back to the default) |
+| POST | `apps/{app}/enable` | enable an app that is already on the server (0.3.0+); nothing is downloaded |
 | POST | `mail/test` | send a test e-mail to the current admin |
 
-`system`, `system/{key}` and `mail/test` require a member of the `admin` group. Since 0.2.0, `status`, `me`, `confirm` and `config/apps/{app}` are also open to group admins and delegated admins: each checks the account's rights itself, and `confirm` is refused to accounts without any administration rights. What such an account may actually change is still enforced by Nextcloud's own Provisioning API.
+`system`, `system/{key}`, `apps/{app}/enable` and `mail/test` require a member of the `admin` group. Since 0.2.0, `status`, `me`, `confirm` and `config/apps/{app}` are also open to group admins and delegated admins: each checks the account's rights itself, and `confirm` is refused to accounts without any administration rights. What such an account may actually change is still enforced by Nextcloud's own Provisioning API.
 
 ### Orbit access rules (0.3.0+)
 
@@ -61,6 +62,7 @@ The User-Agent is not a security boundary: an admin who uses the web interface o
 ### Security
 
 - `confirm` does not weaken authentication: only an administrator who is already signed in with a valid app password can call it. It just puts the app password on a par with a browser session in which the admin re-entered the password.
+- For enabling an app Nextcloud 33+ asks for the account password itself and refuses app passwords. `apps/{app}/enable` replaces that check with the same confirmation Orbit uses for all other changes. It is admin-only and works only with apps already on the server.
 - The `config.php` allow-list contains no database settings, instance secrets, data paths and the like.
 - Keys whose change would cut the phone off from the server are read-only (enforced on the server since 0.1.2, writes are rejected with 403):
   - `maintenance` — in maintenance mode the OCS API does not answer; it can only be turned off with `occ maintenance:mode --off`;

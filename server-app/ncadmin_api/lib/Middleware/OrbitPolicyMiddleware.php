@@ -102,6 +102,7 @@ class OrbitPolicyMiddleware extends Middleware {
             return match ($method) {
                 'setSystemConfig' => ['config', 'config.set', $p('key')],
                 'deleteSystemConfig' => ['config', 'config.delete', $p('key')],
+                'enableApp' => ['apps', 'app.enable', $p('app')],
                 'testMail' => ['mail', 'mail.test', ''],
                 default => null,
             };

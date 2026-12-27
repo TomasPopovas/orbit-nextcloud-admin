@@ -119,6 +119,7 @@
     <string name="empty_value">(vide)</string>
     <string name="err_bad_url">URL non valide : %1$s</string>
     <string name="err_companion_required">La modification des paramètres nécessite l’application ncadmin_api sur le serveur (voir server-app/README.md)</string>
+    <string name="err_enable_companion">Pour activer des applications, mettez à jour ncadmin_api sur le serveur vers la version 0.3.0 ou ultérieure</string>
     <string name="err_empty_user">Réponse cloud/user vide</string>
     <string name="err_forbidden">Droits insuffisants</string>
     <string name="err_login_bad_response">Réponse login/v2 non valide</string>

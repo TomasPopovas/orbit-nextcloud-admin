@@ -1,7 +1,10 @@
 package ru.tomas.ncadmin.data.repo
 
 import kotlinx.serialization.json.JsonObject
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.data.api.OcsClient
+import ru.tomas.ncadmin.data.api.OcsException
 import ru.tomas.ncadmin.data.api.obj
 import ru.tomas.ncadmin.data.api.str
 import ru.tomas.ncadmin.data.api.strOr
@@ -30,8 +33,8 @@ data class NcApp(
  * Provisioning API: приложения.
  * GET    /ocs/v2.php/cloud/apps?filter=enabled|disabled → data.apps [ids]
  * GET    /ocs/v2.php/cloud/apps/{id}                    → data {id,name,version,summary,…}
- * POST   /ocs/v2.php/cloud/apps/{id}                    enable
  * DELETE /ocs/v2.php/cloud/apps/{id}                    disable
+ * Включение — через ncadmin_api: POST …/apps/{id}/enable, см. [AppsRepository.enable].
  */
 class AppsRepository(private val ocs: OcsClient) {
 
@@ -51,6 +54,24 @@ class AppsRepository(private val ocs: OcsClient) {
         )
     }
 
-    suspend fun enable(id: String) { ocs.post("$base/$id") }
+    /**
+     * Включает приложение, которое уже есть на сервере. Provisioning API (Nextcloud 33+) принимает
+     * для этого только пароль учётной записи, app-пароль получает 403, поэтому вызов идёт через
+     * companion ≥ 0.3.0. Без него остаётся стандартный вызов: он проходит у учётных записей SSO.
+     */
+    suspend fun enable(id: String) {
+        try {
+            ocs.post("/ocs/v2.php/apps/ncadmin_api/api/v1/apps/$id/enable")
+            return
+        } catch (e: OcsException) {
+            if (!e.isNotFound && e.ocsStatus != 998) throw e
+        }
+        try {
+            ocs.post("$base/$id")
+        } catch (e: OcsException) {
+            throw if (e.isForbidden) OcsException(e.httpCode, e.ocsStatus, L.s(R.string.err_enable_companion)) else e
+        }
+    }
+
     suspend fun disable(id: String) { ocs.delete("$base/$id") }
 }
