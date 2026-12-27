@@ -1,6 +1,7 @@
 package ru.tomas.ncadmin.ui.groups
 
 import androidx.compose.material.icons.rounded.Lock
+import ru.tomas.ncadmin.data.repo.Perm
 import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +112,7 @@ fun GroupsScreen(
             }
             item { Spacer(Modifier.navigationBarsPadding().height(reserve + 72.dp)) }
         }
-        if (role.canManageGroups) {
+        if (role.canManageGroups && role.allows(Perm.GROUPS_MANAGE)) {
             GlassFab(
                 Icons.Rounded.GroupAdd,
                 stringResource(R.string.groups_new),

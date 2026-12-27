@@ -1,6 +1,7 @@
 package ru.tomas.ncadmin.ui.users
 
 import androidx.compose.material.icons.rounded.Lock
+import ru.tomas.ncadmin.data.repo.Perm
 import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +68,7 @@ fun UsersScreen(
         return
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    val canCreate = LocalAdminRole.current.allows(Perm.USERS_CREATE)
     val p = Glass.colors
     val reserve = LocalBottomReserve.current
     val filters = listOf(UserFilter.ALL, UserFilter.ENABLED, UserFilter.DISABLED)
@@ -126,15 +128,17 @@ fun UsersScreen(
             }
             item { Spacer(Modifier.navigationBarsPadding().height(reserve + 72.dp)) }
         }
-        GlassFab(
-            Icons.Rounded.PersonAdd,
-            stringResource(R.string.users_new),
-            onClick = onCreateUser,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 20.dp, bottom = reserve + 8.dp),
-        )
+        if (canCreate) {
+            GlassFab(
+                Icons.Rounded.PersonAdd,
+                stringResource(R.string.users_new),
+                onClick = onCreateUser,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(end = 20.dp, bottom = reserve + 8.dp),
+            )
+        }
     }
 }
 

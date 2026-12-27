@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Orbit</string>
+    <string name="access_custom_title">Limited access</string>
+    <string name="access_readonly_title">Read-only access</string>
+    <string name="access_set_by">Set by the owner: %1$s</string>
+    <string name="access_sub">What each admin can do, set in the Nextcloud web interface</string>
+    <string name="access_title">Access in Orbit</string>
     <string name="action_add">Add</string>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
@@ -21,6 +26,7 @@
     <string name="action_show">Show</string>
     <string name="action_switch_server">Switch server</string>
     <string name="action_toggle_theme">Toggle theme</string>
+    <string name="appearance_title">Appearance</string>
     <string name="apps_disable_confirm">Disable %1$s (%2$s)? App data is not deleted.</string>
     <string name="apps_disable_title">Disable app</string>
     <string name="apps_disabled_msg">Disabled: %1$s</string>
@@ -123,6 +129,7 @@
     <string name="err_maintenance">Server is in maintenance mode</string>
     <string name="err_no_account">No active account</string>
     <string name="err_not_found">Not found</string>
+    <string name="err_orbit_rules">The owner has not allowed this action for you in Orbit</string>
     <string name="err_unauthorized">Authorization required (wrong app password?)</string>
     <string name="err_user_not_found">User not found</string>
     <string name="error_title">Something went wrong</string>
@@ -226,6 +233,10 @@
     <string name="role_settings_only">Delegated settings</string>
     <string name="saved">Saved</string>
     <string name="saved_item">Saved: %1$s</string>
+    <string name="scheme_dusk">Dusk</string>
+    <string name="scheme_glacier">Glacier</string>
+    <string name="scheme_sage">Sage</string>
+    <string name="scheme_sand">Sand</string>
     <string name="section_settings">Settings</string>
     <string name="servers_add">Add server</string>
     <string name="servers_check">Check connection</string>
@@ -297,6 +308,9 @@
     <string name="sys_versions_retention">Versions retention</string>
     <string name="sys_webauthn">WebAuthn login</string>
     <string name="test_mail_sent">Test e-mail sent to %1$s</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
     <string name="tile_apps_sub">enable and disable</string>
     <string name="tile_config_sub">via ncadmin_api</string>
     <string name="tile_groups_count">%1$d groups</string>

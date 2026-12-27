@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Storage
@@ -190,6 +191,18 @@ fun HomeScreen(
 
         item {
             Reveal(shown, 0) { StatusCard(state, showServerStats = role.isAdmin) }
+        }
+
+        if (role.policy.isRestricted) item {
+            Reveal(shown, 1) {
+                GlassCard(Modifier.fillMaxWidth(), tint = p.accentSoft, contentPadding = PaddingValues(0.dp)) {
+                    GlassListRow(
+                        L.s(if (role.policy.isReadOnly) R.string.access_readonly_title else R.string.access_custom_title),
+                        subtitle = L.s(R.string.access_set_by, role.policy.owners.joinToString(", ")),
+                        leading = { IconBadge(Icons.Rounded.Lock) },
+                    )
+                }
+            }
         }
 
         val attention = buildList<@Composable () -> Unit> {

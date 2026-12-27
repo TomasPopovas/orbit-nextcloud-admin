@@ -53,6 +53,8 @@ import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.ui.common.BackButton
 import ru.tomas.ncadmin.ui.common.ErrorBox
 import ru.tomas.ncadmin.ui.common.LoadingBox
+import ru.tomas.ncadmin.data.repo.Perm
+import ru.tomas.ncadmin.ui.common.ReadOnlyNote
 import ru.tomas.ncadmin.ui.common.ncFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,6 +66,7 @@ fun SectionScreen(
     val role = LocalAdminRole.current
     val section = remember(sectionId, role) { SettingsCatalog.byId(sectionId)?.forRole(role) }
     if (section == null) { ErrorBox(L.s(R.string.unknown_section, sectionId)); return }
+    val canEdit = role.allows(Perm.settings(sectionId))
     val vm: SectionViewModel = viewModel(key = "section:$sectionId", factory = ncFactory { c, _ -> SectionViewModel(c, section) })
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -91,12 +94,13 @@ fun SectionScreen(
                         Text(section.description, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
                     }
+                    if (!canEdit) item { ReadOnlyNote() }
                     items(section.specs, key = { it.id }) { spec ->
                         val value = state.values[spec.id] ?: spec.default
                         SettingRow(
                             spec = spec,
                             value = value,
-                            enabled = !state.busy && !spec.readOnly,
+                            enabled = canEdit && !state.busy && !spec.readOnly,
                             onToggle = { vm.setBool(spec, it) },
                             onEdit = { editing = spec },
                         )

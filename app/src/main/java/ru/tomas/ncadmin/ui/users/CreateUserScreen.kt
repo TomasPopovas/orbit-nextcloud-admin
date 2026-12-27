@@ -42,7 +42,9 @@ import kotlinx.coroutines.launch
 import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.data.AppContainer
 import ru.tomas.ncadmin.data.api.NcGroup
+import ru.tomas.ncadmin.data.repo.Perm
 import ru.tomas.ncadmin.ui.common.BackButton
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.ui.common.ncFactory
 import ru.tomas.ncadmin.ui.common.userMessage
 
@@ -116,6 +118,9 @@ fun CreateUserScreen(
     vm: CreateUserViewModel = viewModel(factory = ncFactory { c, _ -> CreateUserViewModel(c) }),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val role = LocalAdminRole.current
+    // Администратор групп обязан выбрать свою группу, поэтому список ему нужен всегда
+    val canPickGroups = s.requireGroup || role.allows(Perm.USERS_GROUPS)
     var showPassword by remember { mutableStateOf(false) }
 
     LaunchedEffect(s.createdId) { s.createdId?.let(onCreated) }
@@ -156,23 +161,27 @@ fun CreateUserScreen(
                 },
             )
 
-            Text(stringResource(R.string.user_quota), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = s.quotaMode == "default", onClick = { vm.update { copy(quotaMode = "default") } }, label = { Text(stringResource(R.string.user_quota_default)) })
-                FilterChip(selected = s.quotaMode == "none", onClick = { vm.update { copy(quotaMode = "none") } }, label = { Text(stringResource(R.string.user_quota_unlimited)) })
-                FilterChip(selected = s.quotaMode == "custom", onClick = { vm.update { copy(quotaMode = "custom") } }, label = { Text(L.s(R.string.quota_custom_short)) })
-            }
-            if (s.quotaMode == "custom") {
-                OutlinedTextField(value = s.quotaCustom, onValueChange = { v -> vm.update { copy(quotaCustom = v) } }, singleLine = true, label = { Text("10 GB / 500 MB / 1 TB") }, modifier = Modifier.fillMaxWidth())
+            if (role.allows(Perm.USERS_QUOTA)) {
+                Text(stringResource(R.string.user_quota), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = s.quotaMode == "default", onClick = { vm.update { copy(quotaMode = "default") } }, label = { Text(stringResource(R.string.user_quota_default)) })
+                    FilterChip(selected = s.quotaMode == "none", onClick = { vm.update { copy(quotaMode = "none") } }, label = { Text(stringResource(R.string.user_quota_unlimited)) })
+                    FilterChip(selected = s.quotaMode == "custom", onClick = { vm.update { copy(quotaMode = "custom") } }, label = { Text(L.s(R.string.quota_custom_short)) })
+                }
+                if (s.quotaMode == "custom") {
+                    OutlinedTextField(value = s.quotaCustom, onValueChange = { v -> vm.update { copy(quotaCustom = v) } }, singleLine = true, label = { Text("10 GB / 500 MB / 1 TB") }, modifier = Modifier.fillMaxWidth())
+                }
             }
 
-            Text(stringResource(R.string.user_groups), style = MaterialTheme.typography.titleSmall)
-            if (s.requireGroup && s.groups.isEmpty()) {
-                Text(L.s(R.string.create_user_pick_own_group), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                s.allGroups.forEach { g ->
-                    FilterChip(selected = g.id in s.groups, onClick = { vm.toggleGroup(g.id) }, label = { Text(g.displayName) })
+            if (canPickGroups) {
+                Text(stringResource(R.string.user_groups), style = MaterialTheme.typography.titleSmall)
+                if (s.requireGroup && s.groups.isEmpty()) {
+                    Text(L.s(R.string.create_user_pick_own_group), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    s.allGroups.forEach { g ->
+                        FilterChip(selected = g.id in s.groups, onClick = { vm.toggleGroup(g.id) }, label = { Text(g.displayName) })
+                    }
                 }
             }
 

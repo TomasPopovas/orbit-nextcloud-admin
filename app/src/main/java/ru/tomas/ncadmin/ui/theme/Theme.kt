@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -141,14 +142,20 @@ object Glass {
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
 @Immutable
-data class ThemeState(val mode: ThemeMode, val isDark: Boolean, val set: (ThemeMode) -> Unit)
+data class ThemeState(
+    val mode: ThemeMode,
+    val isDark: Boolean,
+    val scheme: GlassScheme = GlassScheme.GLACIER,
+    val setScheme: (GlassScheme) -> Unit = {},
+    val set: (ThemeMode) -> Unit,
+)
 
 val LocalThemeState = staticCompositionLocalOf { ThemeState(ThemeMode.SYSTEM, true) {} }
 
 private fun schemeFor(p: GlassPalette) = if (p.isDark) {
     darkColorScheme(
         primary = p.accent, onPrimary = p.accentInk,
-        primaryContainer = Color(0xFF1C3550), onPrimaryContainer = p.accentText,
+        primaryContainer = p.accent.copy(alpha = 0.22f).compositeOver(p.bg), onPrimaryContainer = p.accentText,
         secondary = p.accent, onSecondary = p.accentInk,
         secondaryContainer = p.accentSoft, onSecondaryContainer = p.accentText,
         tertiary = p.success, onTertiary = Color(0xFF04140D),
@@ -157,7 +164,7 @@ private fun schemeFor(p: GlassPalette) = if (p.isDark) {
         surface = Color.Transparent, onSurface = p.text,
         surfaceVariant = p.l2, onSurfaceVariant = p.text2,
         surfaceTint = Color.Transparent,
-        inverseSurface = p.text, inverseOnSurface = p.bg, inversePrimary = Color(0xFF1F74D6),
+        inverseSurface = p.text, inverseOnSurface = p.bg, inversePrimary = p.accentInk,
         error = p.danger, onError = Color(0xFF2A0A0E),
         errorContainer = p.dangerSoft, onErrorContainer = p.danger,
         outline = p.text3, outlineVariant = p.hair, scrim = p.scrim,
@@ -168,7 +175,7 @@ private fun schemeFor(p: GlassPalette) = if (p.isDark) {
 } else {
     lightColorScheme(
         primary = p.accent, onPrimary = p.accentInk,
-        primaryContainer = Color(0xFFD6E7FA), onPrimaryContainer = p.accentText,
+        primaryContainer = p.accent.copy(alpha = 0.16f).compositeOver(p.bg), onPrimaryContainer = p.accentText,
         secondary = p.accent, onSecondary = p.accentInk,
         secondaryContainer = p.accentSoft, onSecondaryContainer = p.accentText,
         tertiary = p.success, onTertiary = Color.White,
@@ -177,7 +184,7 @@ private fun schemeFor(p: GlassPalette) = if (p.isDark) {
         surface = Color.Transparent, onSurface = p.text,
         surfaceVariant = p.l2, onSurfaceVariant = p.text2,
         surfaceTint = Color.Transparent,
-        inverseSurface = p.text, inverseOnSurface = p.bg, inversePrimary = Color(0xFF7CC4FF),
+        inverseSurface = p.text, inverseOnSurface = p.bg, inversePrimary = Color.White,
         error = p.danger, onError = Color.White,
         errorContainer = p.dangerSoft, onErrorContainer = p.danger,
         outline = p.text3, outlineVariant = p.hair, scrim = p.scrim,
@@ -213,9 +220,10 @@ private val GlassShapes = Shapes(
 @Composable
 fun NcAdminTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    scheme: GlassScheme = GlassScheme.GLACIER,
     content: @Composable () -> Unit,
 ) {
-    val palette = if (darkTheme) DarkGlass else LightGlass
+    val palette = scheme.palette(darkTheme)
     CompositionLocalProvider(LocalGlass provides palette) {
         MaterialTheme(
             colorScheme = schemeFor(palette),

@@ -158,6 +158,8 @@ class OcsClient(
             if (!ok) {
                 val msg = listOf(dataMessage, ocsMessage)
                     .firstOrNull { !it.isNullOrBlank() && it != "OK" }
+                    // Отказ OrbitPolicyMiddleware companion-приложения — показываем на языке приложения
+                    ?.let { if (it.contains("Orbit access rules")) L.s(R.string.err_orbit_rules) else it }
                     ?: when (resp.code) {
                         401 -> L.s(R.string.err_unauthorized)
                         403 -> L.s(R.string.err_forbidden)

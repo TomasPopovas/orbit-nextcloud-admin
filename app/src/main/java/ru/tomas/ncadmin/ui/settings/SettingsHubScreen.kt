@@ -4,6 +4,27 @@ import androidx.compose.runtime.remember
 import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import ru.tomas.ncadmin.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import ru.tomas.ncadmin.ui.theme.GlassScheme
+import ru.tomas.ncadmin.ui.theme.GlassSegmented
+import ru.tomas.ncadmin.ui.theme.LocalThemeState
+import ru.tomas.ncadmin.ui.theme.ThemeMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -70,6 +91,8 @@ data class HubUiState(
 class SettingsHubViewModel(private val container: AppContainer) : ViewModel() {
     val state = MutableStateFlow(HubUiState())
 
+    val serverUrl: String? get() = container.accounts.current?.serverUrl?.trimEnd('/')
+
     init { check() }
 
     fun check() {
@@ -113,6 +136,8 @@ fun SettingsHubScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val p = Glass.colors
     val role = LocalAdminRole.current
+    val uriHandler = LocalUriHandler.current
+    val serverUrl = remember { vm.serverUrl }
     val sections = remember(role) { SettingsCatalog.sections.mapNotNull { it.forRole(role) } }
     val chevron: @Composable () -> Unit = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = p.text3) }
 
@@ -143,6 +168,7 @@ fun SettingsHubScreen(
                 }
             }
         }
+        item { AppearanceSection() }
         // Приложения и config.php — только для администраторов
         if (role.isAdmin) item {
             GlassSection(L.s(R.string.hub_system)) {
@@ -161,6 +187,17 @@ fun SettingsHubScreen(
                     trailing = chevron,
                     onClick = onOpenSystem,
                 )
+                // Права в Orbit настраиваются на странице companion-приложения в веб-интерфейсе
+                if (role.policy.supported && serverUrl != null) {
+                    GlassDivider(inset = 68.dp)
+                    GlassListRow(
+                        L.s(R.string.access_title),
+                        subtitle = L.s(R.string.access_sub),
+                        leading = { IconBadge(Icons.Rounded.AdminPanelSettings) },
+                        trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = p.text3) },
+                        onClick = { runCatching { uriHandler.openUri("$serverUrl/index.php/settings/admin/orbit") } },
+                    )
+                }
             }
         }
         item {
@@ -175,6 +212,62 @@ fun SettingsHubScreen(
             }
         }
         item { Spacer(Modifier.navigationBarsPadding().height(LocalBottomReserve.current)) }
+    }
+}
+
+/** Тема и цветовая схема приложения; хранятся на устройстве и общие для всех серверов. */
+@Composable
+private fun AppearanceSection() {
+    val p = Glass.colors
+    val theme = LocalThemeState.current
+    val modes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
+    GlassSection(L.s(R.string.appearance_title)) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            GlassSegmented(
+                options = listOf(L.s(R.string.theme_system), L.s(R.string.theme_light), L.s(R.string.theme_dark)),
+                selected = modes.indexOf(theme.mode),
+                onSelect = { theme.set(modes[it]) },
+            )
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassScheme.entries.forEach { scheme ->
+                    SchemeSwatch(scheme, theme.isDark, selected = scheme == theme.scheme, Modifier.weight(1f)) { theme.setScheme(scheme) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SchemeSwatch(scheme: GlassScheme, isDark: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val p = Glass.colors
+    val c = scheme.palette(isDark)
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier.clip(shape).selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(shape)
+                .background(c.bg)
+                .background(Brush.linearGradient(listOf(c.blobA, c.blobB)))
+                .border(if (selected) 2.dp else 1.dp, if (selected) p.accent else p.hair, shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(20.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
+                if (selected) Icon(Icons.Rounded.Check, null, tint = c.accentInk, modifier = Modifier.size(14.dp))
+            }
+        }
+        Text(
+            L.s(scheme.title),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) p.text else p.text3,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -40,7 +40,7 @@ Update: unpack the new archive over the old folder, then `occ app:disable ncadmi
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `status` | version, confirmation state, allowed `config.php` keys (keys for admins only) |
-| GET | `me` | rights of the calling account: admin, delegated admin, group-admin groups, delegated settings keys (0.2.0+) |
+| GET | `me` | rights of the calling account: admin, delegated admin, group-admin groups, delegated settings keys (0.2.0+), Orbit access rules (0.3.0+) |
 | POST | `confirm` | set `last-password-confirm` for the current session (30 min) |
 | GET | `config/apps/{app}` | app config values of one app in one request; non-admins get only keys of their delegated settings |
 | GET | `system` | allowed `config.php` keys with types (secrets are masked) |
@@ -49,6 +49,14 @@ Update: unpack the new archive over the old folder, then `occ app:disable ncadmi
 | POST | `mail/test` | send a test e-mail to the current admin |
 
 `system`, `system/{key}` and `mail/test` require a member of the `admin` group. Since 0.2.0, `status`, `me`, `confirm` and `config/apps/{app}` are also open to group admins and delegated admins: each checks the account's rights itself, and `confirm` is refused to accounts without any administration rights. What such an account may actually change is still enforced by Nextcloud's own Provisioning API.
+
+### Orbit access rules (0.3.0+)
+
+`occ orbit:owner add|remove|list [uid]` manages the owners. An owner edits the rules in *Administration → Orbit*: full access, read-only or custom rights per account. No owner = no restrictions.
+
+A global middleware checks the write calls of the Provisioning API that carry the Orbit User-Agent, and the companion's own `config.php` and mail endpoints. A refused call gets 403 and lands in the log (latest 300 entries, 100 shown). `me` returns the rules of the calling account in `policy`. Owners, rules and log are stored in the app config (`orbit_*` keys) and cannot be changed through the app config API.
+
+The User-Agent is not a security boundary: an admin who uses the web interface or another client keeps the full rights Nextcloud gives them.
 
 ### Security
 
@@ -65,6 +73,8 @@ Alle Schreibaufrufe der Nextcloud Provisioning API sind mit `#[PasswordConfirmat
 
 Installation, Prüfung, Rückgängigmachen und Aktualisierung: Befehle wie im englischen Abschnitt oben. Zum Aktualisieren nicht `occ upgrade` verwenden — es aktualisiert auch alle Store-Apps.
 
+Zugriffsregeln (ab 0.3.0): Eigentümer mit `occ orbit:owner add <uid>` festlegen, danach unter *Verwaltung → Orbit* pro Konto voller Zugriff, nur lesen oder individuelle Rechte. Sie gelten nur für die Orbit-App; ohne Eigentümer gibt es keine Einschränkungen.
+
 Sicherheit: `confirm` kann nur ein bereits angemeldeter Administrator aufrufen; die Freigabeliste enthält keine Datenbankzugänge, Geheimnisse oder Pfade; `maintenance` und `trusted_domains` sind schreibgeschützt (ab 0.1.2 serverseitig, Schreibversuche → 403).
 
 ## Русский
@@ -72,5 +82,7 @@ Sicherheit: `confirm` kann nur ein bereits angemeldeter Administrator aufrufen; 
 Все операции записи в Provisioning API помечены `#[PasswordConfirmationRequired]`, а вход по app-паролю никогда не ставит отметку подтверждения пароля. Приложение добавляет OCS-эндпоинт `confirm`, который ставит эту отметку для текущей (уже аутентифицированной, админской) сессии; дальше Orbit пользуется стандартным API, удерживая cookie сессии. Дополнительно: массовое чтение appconfig, белый список ключей `config.php`, тестовое письмо.
 
 Установка, проверка, откат и обновление — команды те же, что в английском разделе выше. Для обновления не используйте `occ upgrade` — он обновит и все приложения из магазина.
+
+Правила доступа (с 0.3.0): владелец назначается командой `occ orbit:owner add <uid>`, затем в *Параметры сервера → Orbit* для каждой учётной записи выбирается полный доступ, только чтение или выборочные права. Действуют только в приложении Orbit; без владельца ограничений нет.
 
 Безопасность: вызвать `confirm` может только уже вошедший администратор; белый список не содержит доступа к БД, секретов и путей; `maintenance` и `trusted_domains` доступны только для чтения (с 0.1.2 проверяется на сервере, запись → 403).

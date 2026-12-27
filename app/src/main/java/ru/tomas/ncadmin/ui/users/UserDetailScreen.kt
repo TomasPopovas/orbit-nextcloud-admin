@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.data.repo.Perm
 import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
@@ -81,6 +82,9 @@ fun UserDetailScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val role = LocalAdminRole.current
+    val canEdit = role.allows(Perm.USERS_EDIT)
+    val canDisable = role.allows(Perm.USERS_DISABLE)
+    val canDelete = role.allows(Perm.USERS_DELETE)
     val snackbar = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf(Dialog.NONE) }
     var editKey by remember { mutableStateOf("") }
@@ -109,32 +113,39 @@ fun UserDetailScreen(
                 navigationIcon = { BackButton(onBack) },
                 actions = {
                     val user = state.user
-                    if (user != null) {
+                    val canSetPassword = user?.canSetPassword == true && role.allows(Perm.USERS_PASSWORD)
+                    if (user != null && (canDisable || canSetPassword || canEdit || canDelete)) {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, null) }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(if (user.enabled) R.string.user_disable else R.string.user_enable)) },
-                                leadingIcon = { Icon(if (user.enabled) Icons.Default.Block else Icons.Default.CheckCircle, null) },
-                                onClick = { menuOpen = false; vm.setEnabled(!user.enabled) },
-                            )
-                            if (user.canSetPassword) {
+                            if (canDisable) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (user.enabled) R.string.user_disable else R.string.user_enable)) },
+                                    leadingIcon = { Icon(if (user.enabled) Icons.Default.Block else Icons.Default.CheckCircle, null) },
+                                    onClick = { menuOpen = false; vm.setEnabled(!user.enabled) },
+                                )
+                            }
+                            if (canSetPassword) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.user_set_password)) },
                                     leadingIcon = { Icon(Icons.Default.Key, null) },
                                     onClick = { menuOpen = false; dialog = Dialog.PASSWORD },
                                 )
                             }
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.user_send_welcome)) },
-                                leadingIcon = { Icon(Icons.Default.Email, null) },
-                                onClick = { menuOpen = false; vm.sendWelcome() },
-                            )
-                            HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.user_delete), color = MaterialTheme.colorScheme.error) },
-                                leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                                onClick = { menuOpen = false; dialog = Dialog.DELETE },
-                            )
+                            if (canEdit) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.user_send_welcome)) },
+                                    leadingIcon = { Icon(Icons.Default.Email, null) },
+                                    onClick = { menuOpen = false; vm.sendWelcome() },
+                                )
+                            }
+                            if (canDelete) {
+                                if (canDisable || canSetPassword || canEdit) HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.user_delete), color = MaterialTheme.colorScheme.error) },
+                                    leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                                    onClick = { menuOpen = false; dialog = Dialog.DELETE },
+                                )
+                            }
                         }
                     }
                 },
@@ -153,7 +164,7 @@ fun UserDetailScreen(
 
                 if (!user.enabled) {
                     AssistChip(
-                        onClick = { vm.setEnabled(true) },
+                        onClick = { if (canDisable) vm.setEnabled(true) },
                         label = { Text(stringResource(R.string.users_disabled_badge)) },
                         leadingIcon = { Icon(Icons.Default.Block, null, tint = MaterialTheme.colorScheme.error) },
                     )
@@ -163,13 +174,13 @@ fun UserDetailScreen(
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         InfoRow(stringResource(R.string.user_login), user.id)
-                        EditableRow(stringResource(R.string.user_display_name), user.displayName, enabled = user.canSetDisplayName) {
+                        EditableRow(stringResource(R.string.user_display_name), user.displayName, enabled = canEdit && user.canSetDisplayName) {
                             openEdit("displayname", it, user.displayName)
                         }
-                        EditableRow(stringResource(R.string.user_email), user.email ?: "") { openEdit("email", it, user.email ?: "") }
-                        EditableRow(stringResource(R.string.user_phone), user.phone ?: "") { openEdit("phone", it, user.phone ?: "") }
-                        EditableRow(stringResource(R.string.user_address), user.address ?: "") { openEdit("address", it, user.address ?: "") }
-                        EditableRow(stringResource(R.string.user_website), user.website ?: "") { openEdit("website", it, user.website ?: "") }
+                        EditableRow(stringResource(R.string.user_email), user.email ?: "", enabled = canEdit) { openEdit("email", it, user.email ?: "") }
+                        EditableRow(stringResource(R.string.user_phone), user.phone ?: "", enabled = canEdit) { openEdit("phone", it, user.phone ?: "") }
+                        EditableRow(stringResource(R.string.user_address), user.address ?: "", enabled = canEdit) { openEdit("address", it, user.address ?: "") }
+                        EditableRow(stringResource(R.string.user_website), user.website ?: "", enabled = canEdit) { openEdit("website", it, user.website ?: "") }
                         InfoRow(stringResource(R.string.user_language), listOfNotNull(user.language, user.locale).joinToString(" / ").ifBlank { "—" })
                         InfoRow(stringResource(R.string.user_backend), user.backend ?: "—")
                         InfoRow(
@@ -184,8 +195,10 @@ fun UserDetailScreen(
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.user_storage), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { dialog = Dialog.QUOTA }) {
-                                Icon(Icons.Default.Edit, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.user_quota))
+                            if (role.allows(Perm.USERS_QUOTA)) {
+                                TextButton(onClick = { dialog = Dialog.QUOTA }) {
+                                    Icon(Icons.Default.Edit, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.user_quota))
+                                }
                             }
                         }
                         val q = user.quota
@@ -208,6 +221,7 @@ fun UserDetailScreen(
                 ChipSection(
                     title = stringResource(R.string.user_groups),
                     items = user.groups,
+                    canEdit = role.allows(Perm.USERS_GROUPS),
                     onAdd = { dialog = Dialog.ADD_GROUP },
                     onRemove = { vm.removeFromGroup(it) },
                     removeConfirmText = { stringResource(R.string.user_remove_from_group, it) },
@@ -218,6 +232,7 @@ fun UserDetailScreen(
                     ChipSection(
                         title = stringResource(R.string.user_subadmin),
                         items = user.subadmin,
+                        canEdit = role.allows(Perm.USERS_SUBADMIN),
                         onAdd = { dialog = Dialog.ADD_SUBADMIN },
                         onRemove = { vm.removeSubadmin(it) },
                         removeConfirmText = { L.s(R.string.user_subadmin_remove_confirm, it) },
@@ -298,6 +313,7 @@ private fun EditableRow(label: String, value: String, enabled: Boolean = true, o
 private fun ChipSection(
     title: String,
     items: List<String>,
+    canEdit: Boolean,
     onAdd: () -> Unit,
     onRemove: (String) -> Unit,
     removeConfirmText: @Composable (String) -> String,
@@ -307,7 +323,7 @@ private fun ChipSection(
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                TextButton(onClick = onAdd) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_add)) }
+                if (canEdit) TextButton(onClick = onAdd) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.action_add)) }
             }
             if (items.isEmpty()) {
                 Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -316,9 +332,9 @@ private fun ChipSection(
                     items.forEach { g ->
                         InputChip(
                             selected = false,
-                            onClick = { pendingRemove = g },
+                            onClick = { if (canEdit) pendingRemove = g },
                             label = { Text(g) },
-                            trailingIcon = { Icon(Icons.Default.Close, null) },
+                            trailingIcon = if (canEdit) { { Icon(Icons.Default.Close, null) } } else null,
                         )
                     }
                 }

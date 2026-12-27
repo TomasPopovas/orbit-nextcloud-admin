@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_custom_title">Eingeschränkter Zugriff</string>
+    <string name="access_readonly_title">Nur-Lese-Zugriff</string>
+    <string name="access_set_by">Vom Eigentümer festgelegt: %1$s</string>
+    <string name="access_sub">Was jeder Admin darf, festgelegt in der Weboberfläche</string>
+    <string name="access_title">Zugriff in Orbit</string>
     <string name="action_add">Hinzufügen</string>
     <string name="action_back">Zurück</string>
     <string name="action_cancel">Abbrechen</string>
@@ -20,6 +25,7 @@
     <string name="action_show">Anzeigen</string>
     <string name="action_switch_server">Server wechseln</string>
     <string name="action_toggle_theme">Design umschalten</string>
+    <string name="appearance_title">Darstellung</string>
     <string name="apps_disable_confirm">%1$s (%2$s) deaktivieren? App-Daten werden nicht gelöscht.</string>
     <string name="apps_disable_title">App deaktivieren</string>
     <string name="apps_disabled_msg">Deaktiviert: %1$s</string>
@@ -122,6 +128,7 @@
     <string name="err_maintenance">Server ist im Wartungsmodus</string>
     <string name="err_no_account">Kein aktives Konto</string>
     <string name="err_not_found">Nicht gefunden</string>
+    <string name="err_orbit_rules">Der Eigentümer hat dir diese Aktion in Orbit nicht erlaubt</string>
     <string name="err_unauthorized">Autorisierung erforderlich (falsches App-Passwort?)</string>
     <string name="err_user_not_found">Benutzer nicht gefunden</string>
     <string name="error_title">Das hat nicht geklappt</string>
@@ -225,6 +232,10 @@
     <string name="role_settings_only">Delegierte Einstellungen</string>
     <string name="saved">Gespeichert</string>
     <string name="saved_item">Gespeichert: %1$s</string>
+    <string name="scheme_dusk">Dämmerung</string>
+    <string name="scheme_glacier">Gletscher</string>
+    <string name="scheme_sage">Salbei</string>
+    <string name="scheme_sand">Sand</string>
     <string name="section_settings">Einstellungen</string>
     <string name="servers_add">Server hinzufügen</string>
     <string name="servers_check">Verbindung prüfen</string>
@@ -296,6 +307,9 @@
     <string name="sys_versions_retention">Aufbewahrung von Versionen</string>
     <string name="sys_webauthn">Anmeldung per WebAuthn</string>
     <string name="test_mail_sent">Test-E-Mail an %1$s gesendet</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_system">System</string>
     <string name="tile_apps_sub">aktivieren und deaktivieren</string>
     <string name="tile_config_sub">über ncadmin_api</string>
     <string name="tile_groups_count">%1$d Gruppen</string>

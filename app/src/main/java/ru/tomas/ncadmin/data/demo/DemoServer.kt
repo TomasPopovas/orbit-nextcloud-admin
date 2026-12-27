@@ -36,6 +36,9 @@ object DemoServer : Interceptor {
         serverUrl.removePrefix("https://").substringBefore('/').endsWith(".example")
 
     /** Demo accounts: the first one becomes current. */
+    /** Access mode of the demo account (launch extra orbit.policy). */
+    @Volatile var policyMode: String = "full"
+
     fun accounts(): List<Account> = listOf(
         account(MAIN_HOST, "Northwind Admin"),
         account(SECOND_HOST, "Northwind Admin"),
@@ -453,6 +456,11 @@ object DemoServer : Interceptor {
                     rest == listOf("me") -> 200 to buildJsonObject {
                         put("user", LOGIN); put("isAdmin", true); put("isDelegatedAdmin", false)
                         put("subadminGroups", strings(emptyList())); putJsonObject("authorizedAppConfig") {}
+                        putJsonObject("policy") {
+                            put("mode", policyMode)
+                            put("perms", strings(if (policyMode == "custom") listOf("users.edit", "users.password", "settings.sharing") else emptyList()))
+                            put("owners", strings(listOf(if (policyMode == "full") LOGIN else "olivia.hart")))
+                        }
                     }
                     rest == listOf("confirm") -> 200 to buildJsonObject {
                         put("confirmed", true); put("confirmedUntil", System.currentTimeMillis() / 1000 + 1800)

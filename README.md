@@ -43,9 +43,10 @@ Orbit is built with substantial help from an AI coding assistant (Claude). The i
 - **Server settings** — sharing, password policy and enforced 2FA, federation, default quota and background jobs, theming, apps on/off, and `config.php` values (mail server, logging, sessions, previews…).
 - **Several servers** — switch between them in one tap, with a live reachability check.
 - **Not only full admins** — group admins and delegated admins can sign in too. Orbit shows only what their account is allowed to do; Nextcloud enforces the same rights on the server.
+- **Access control** — the owner decides what each admin may do in Orbit: full access, read-only or a custom set of rights, plus a log of changes. Set up in Nextcloud under *Administration → Orbit*.
 - **Safe by design** — settings that could cut the phone off from the server (`maintenance`, `trusted_domains`) are read-only and can be changed on the server only; core apps cannot be disabled from the app.
-- **Liquid-glass interface** — dark and light theme; a sidebar and list + details layout on tablets and unfolded foldables.
-- **English, German and Russian** — follows the system language (or the per-app language on Android 13+).
+- **Liquid-glass interface** — dark and light theme, four calm color schemes; a sidebar and list + details layout on tablets and unfolded foldables.
+- **11 interface languages** — English, German, Russian, French, Spanish, Portuguese (Brazil and Portugal), Simplified Chinese, Japanese, Korean, Hindi; follows the system language (or the per-app language on Android 13+).
 - **Demo mode** — try everything with sample data, no server needed.
 
 ### Screenshots
@@ -55,6 +56,12 @@ Orbit is built with substantial help from an AI coding assistant (Claude). The i
 <img src="docs/screenshots/phone-groups.png" width="180" alt="Groups">&nbsp;
 <img src="docs/screenshots/phone-settings.png" width="180" alt="Server settings">&nbsp;
 <img src="docs/screenshots/phone-system.png" width="180" alt="config.php">
+</p>
+<p>
+<img src="docs/screenshots/phone-scheme-sage.png" width="180" alt="Sage color scheme">&nbsp;
+<img src="docs/screenshots/phone-scheme-sand.png" width="180" alt="Sand color scheme">&nbsp;
+<img src="docs/screenshots/phone-scheme-dusk.png" width="180" alt="Dusk color scheme">&nbsp;
+<img src="docs/screenshots/phone-readonly.png" width="180" alt="Read-only access">
 </p>
 <p>
 <img src="docs/screenshots/tablet-user.png" width="420" alt="Tablet: people">&nbsp;
@@ -97,6 +104,25 @@ sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 ```
 
 Update: repeat the installation (the folder is overwritten), then `occ app:disable ncadmin_api && occ app:enable ncadmin_api`. Do not use `occ upgrade` for this — it also updates every other app from the store. Details and API: [server-app/README.md](server-app/README.md).
+
+### Access control for admins
+
+Needs ncadmin_api 0.3.0 or newer. Name the owner once on the server, from the Nextcloud folder:
+
+```bash
+sudo -u www-data php occ orbit:owner add <user-id>
+```
+
+The owner then opens *Administration → Orbit* in the Nextcloud web interface and picks a mode for each admin, group admin or delegated admin: **full access**, **read-only** or **custom**. Other admins see the page but cannot change it. The log below shows who changed what through Orbit, including refused attempts.
+
+<p>
+<img src="docs/screenshots/web-access.png" width="420" alt="Administration → Orbit: access rules">&nbsp;
+<img src="docs/screenshots/web-access-log.png" width="420" alt="Log of changes made through Orbit">
+</p>
+
+- The rules are checked on the server; the app only hides what is not allowed.
+- They apply to the Orbit app only. In the web interface and in other API clients an admin keeps the rights Nextcloud gives them, so this is a guard against mistakes from the phone, not a way to contain an admin you don't trust.
+- While no owner is set, nothing is restricted. To switch the rules off: `occ orbit:owner remove <user-id>`.
 
 ### Security and privacy
 
@@ -142,9 +168,10 @@ Orbit entsteht mit umfangreicher Hilfe eines KI-Programmierassistenten (Claude).
 - **Servereinstellungen** — Freigabe, Passwortrichtlinie und erzwungene 2FA, Federation, Standard-Kontingent und Hintergrundjobs, Design, Apps ein/aus sowie `config.php`-Werte (Mailserver, Logging, Sitzungen, Vorschauen…).
 - **Mehrere Server** — Wechsel mit einem Tipp, mit Live-Erreichbarkeitsprüfung.
 - **Nicht nur volle Admins** — auch Gruppenadmins und delegierte Admins können sich anmelden. Orbit zeigt nur, was ihr Konto darf; Nextcloud prüft dieselben Rechte auf dem Server.
+- **Zugriffssteuerung** — der Eigentümer legt fest, was jeder Admin in Orbit darf: voller Zugriff, nur lesen oder individuelle Rechte, dazu ein Protokoll der Änderungen. Einzurichten in Nextcloud unter *Verwaltung → Orbit*.
 - **Sicher konzipiert** — Einstellungen, die das Telefon vom Server aussperren könnten (`maintenance`, `trusted_domains`), sind schreibgeschützt und nur auf dem Server änderbar; Kern-Apps lassen sich in der App nicht deaktivieren.
-- **Liquid-Glass-Oberfläche** — helles und dunkles Design; Seitenleiste und Liste + Details auf Tablets und aufgeklappten Foldables.
-- **Englisch, Deutsch und Russisch** — folgt der Systemsprache (oder der App-Sprache ab Android 13).
+- **Liquid-Glass-Oberfläche** — helles und dunkles Design, vier ruhige Farbschemata; Seitenleiste und Liste + Details auf Tablets und aufgeklappten Foldables.
+- **11 Oberflächensprachen** — Englisch, Deutsch, Russisch, Französisch, Spanisch, Portugiesisch (Brasilien und Portugal), vereinfachtes Chinesisch, Japanisch, Koreanisch, Hindi; folgt der Systemsprache (oder der App-Sprache ab Android 13).
 - **Demo-Modus** — alles mit Beispieldaten ausprobieren, ohne Server.
 
 ### Voraussetzungen
@@ -183,6 +210,20 @@ sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 ```
 
 Aktualisieren: Installation wiederholen (der Ordner wird überschrieben), dann `occ app:disable ncadmin_api && occ app:enable ncadmin_api`. Bitte nicht `occ upgrade` verwenden — das aktualisiert auch alle anderen Apps aus dem Store. Details und API: [server-app/README.md](server-app/README.md).
+
+### Zugriffssteuerung für Admins
+
+Benötigt ncadmin_api 0.3.0 oder neuer. Den Eigentümer einmal auf dem Server im Nextcloud-Verzeichnis festlegen:
+
+```bash
+sudo -u www-data php occ orbit:owner add <Benutzer-ID>
+```
+
+Danach öffnet der Eigentümer in der Weboberfläche *Verwaltung → Orbit* und wählt für jeden Admin, Gruppenadmin oder delegierten Admin einen Modus: **voller Zugriff**, **nur lesen** oder **individuell**. Andere Admins sehen die Seite, können aber nichts ändern. Das Protokoll darunter zeigt, wer über Orbit was geändert hat, auch abgelehnte Versuche.
+
+- Geprüft wird auf dem Server; die App blendet nur aus, was nicht erlaubt ist.
+- Die Regeln gelten nur für die Orbit-App. In der Weboberfläche und in anderen API-Clients behält ein Admin seine Nextcloud-Rechte. Das schützt also vor Fehlern am Telefon, nicht vor einem Admin, dem man nicht vertraut.
+- Ohne Eigentümer ist nichts eingeschränkt. Regeln abschalten: `occ orbit:owner remove <Benutzer-ID>`.
 
 ### Sicherheit und Datenschutz
 
@@ -228,9 +269,10 @@ Orbit создаётся с активной помощью ИИ-ассисте�
 - **Параметры сервера** — общий доступ, политика паролей и обязательная 2FA, федерация, квота по умолчанию и фоновые задания, оформление, включение и выключение приложений, параметры `config.php` (почта, логирование, сессии, превью…).
 - **Несколько серверов** — переключение в одно касание, с проверкой доступности.
 - **Не только полные администраторы** — войти могут и администраторы групп, и делегированные администраторы. Orbit показывает только то, что разрешено их учётной записи; те же права Nextcloud проверяет на сервере.
+- **Управление доступом** — владелец решает, что каждому администратору можно делать в Orbit: полный доступ, только чтение или выборочные права, плюс журнал изменений. Настраивается в Nextcloud: *Параметры сервера → Orbit*.
 - **Безопасность по умолчанию** — параметры, которые могут отрезать телефон от сервера (`maintenance`, `trusted_domains`), доступны только для чтения и меняются только на сервере; системные приложения из Orbit выключить нельзя.
-- **Интерфейс Liquid Glass** — тёмная и светлая тема; боковая панель и режим «список + карточка» на планшетах и раскрытых складных смартфонах.
-- **Английский, немецкий и русский** — по языку системы (или языку приложения в Android 13+).
+- **Интерфейс Liquid Glass** — тёмная и светлая тема, четыре спокойные цветовые схемы; боковая панель и режим «список + карточка» на планшетах и раскрытых складных смартфонах.
+- **11 языков интерфейса** — английский, немецкий, русский, французский, испанский, португальский (Бразилия и Португалия), упрощённый китайский, японский, корейский, хинди; по языку системы (или языку приложения в Android 13+).
 - **Демо-режим** — всё можно попробовать на примере данных, без сервера.
 
 ### Требования
@@ -270,6 +312,20 @@ sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 
 Обновление: повторите установку (папка перезапишется), затем `occ app:disable ncadmin_api && occ app:enable ncadmin_api`. Не используйте для этого `occ upgrade` — он заодно обновит все остальные приложения из магазина. Подробности и API: [server-app/README.md](server-app/README.md).
 
+### Управление доступом администраторов
+
+Нужен ncadmin_api 0.3.0 или новее. Один раз назначьте владельца на сервере, из папки Nextcloud:
+
+```bash
+sudo -u www-data php occ orbit:owner add <логин>
+```
+
+После этого владелец открывает в веб-интерфейсе *Параметры сервера → Orbit* и выбирает режим для каждого администратора, администратора группы или делегированного администратора: **полный доступ**, **только чтение** или **выборочно**. Остальные администраторы видят страницу, но менять ничего не могут. Ниже — журнал: кто и что менял через Orbit, включая отклонённые попытки.
+
+- Правила проверяет сервер, приложение лишь прячет запрещённое.
+- Они действуют только в приложении Orbit. В веб-интерфейсе и других API-клиентах у администратора остаются его права Nextcloud, так что это защита от ошибок с телефона, а не от администратора, которому вы не доверяете.
+- Пока владелец не назначен, ограничений нет. Отключить правила: `occ orbit:owner remove <логин>`.
+
 ### Безопасность и приватность
 
 - Вход по **Login Flow v2**: приложение получает app-пароль и никогда не видит пароль администратора. Его можно отозвать в любой момент в «Личные настройки → Безопасность».
@@ -300,9 +356,6 @@ Orbit и companion-приложение ncadmin_api — свободное ПО 
 
 Planned, no dates. English · Deutsch · Русский
 
-- **Access control for admins** — the owner sets on the server who may do what in Orbit: full, read-only or custom rights (users, groups, apps, settings sections, `config.php`), with a log of changes made through the app. Applies only to Orbit; in the Nextcloud web interface admins keep their full rights.
-- **Zugriffssteuerung für Admins** — der Eigentümer legt auf dem Server fest, was wer in Orbit darf: volle, schreibgeschützte oder benutzerdefinierte Rechte (Benutzer, Gruppen, Apps, Einstellungsbereiche, `config.php`), mit Protokoll der über die App vorgenommenen Änderungen. Gilt nur für Orbit; in der Nextcloud-Weboberfläche behalten Admins ihre vollen Rechte.
-- **Ограничение прав администраторов** — владелец на сервере задаёт, что кому можно в Orbit: полный доступ, только чтение или выборочные права (пользователи, группы, приложения, разделы настроек, `config.php`), с журналом изменений, сделанных через приложение. Действует только в Orbit; в веб-интерфейсе Nextcloud администраторы сохраняют полные права.
-- **Color schemes** — several accent palettes and dynamic color (Android 12+) in addition to the current dark and light theme.
-- **Farbschemata** — mehrere Akzentpaletten und dynamische Farben (Android 12+) zusätzlich zum aktuellen hellen und dunklen Design.
-- **Цветовые схемы** — несколько акцентных палитр и динамические цвета (Android 12+) в дополнение к текущей тёмной и светлой теме.
+- **Dynamic color** — a color scheme taken from the wallpaper (Android 12+).
+- **Dynamische Farben** — ein Farbschema aus dem Hintergrundbild (Android 12+).
+- **Динамические цвета** — цветовая схема по обоям телефона (Android 12+).

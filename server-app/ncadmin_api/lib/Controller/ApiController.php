@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\NcAdminApi\Controller;
 
 use OCA\NcAdminApi\AppInfo\Application;
+use OCA\NcAdminApi\Service\PolicyService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
@@ -113,6 +114,7 @@ class ApiController extends OCSController {
         private IMailer $mailer,
         private IGroupManager $groupManager,
         private ISettingsManager $settingsManager,
+        private PolicyService $policy,
     ) {
         parent::__construct($appName, $request);
     }
@@ -144,7 +146,9 @@ class ApiController extends OCSController {
      * isDelegatedAdmin: user management is delegated (Administration privileges → Users);
      * subadminGroups:   groups the account administers;
      * authorizedAppConfig: app config keys (exact names or /regex/) of delegated settings
-     *                      sections — the same rules the Provisioning API uses on write.
+     *                      sections — the same rules the Provisioning API uses on write;
+     * policy: Orbit access rules of the account (mode, granted permissions, owners).
+     *         They are enforced by OrbitPolicyMiddleware; the app uses them to hide actions.
      */
     #[NoAdminRequired]
     public function me(): DataResponse {
@@ -159,6 +163,7 @@ class ApiController extends OCSController {
             'isDelegatedAdmin'    => !$isAdmin && $this->groupManager->isDelegatedAdmin($user->getUID()),
             'subadminGroups'      => $this->subadminGroups($user),
             'authorizedAppConfig' => $isAdmin ? new \stdClass() : (object)$this->authorizedAppConfig($user),
+            'policy'              => $this->policy->effectiveFor($user->getUID()),
         ]);
     }
 
@@ -281,7 +286,7 @@ class ApiController extends OCSController {
         }
         try {
             $template = $this->mailer->createEMailTemplate('ncadmin_api.TestEmail', []);
-            $template->setSubject('Nextcloud test e-mail (NC Admin)');
+            $template->setSubject('Nextcloud test e-mail (Orbit)');
             $template->addHeader();
             $template->addHeading('Test e-mail');
             $template->addBodyText('If you received this e-mail, the mail server settings of your Nextcloud instance are correct.');

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_custom_title">Ограниченный доступ</string>
+    <string name="access_readonly_title">Доступ только на чтение</string>
+    <string name="access_set_by">Настроил владелец: %1$s</string>
+    <string name="access_sub">Кому что разрешено, задаётся в веб-интерфейсе Nextcloud</string>
+    <string name="access_title">Доступ в Orbit</string>
     <string name="action_add">Добавить</string>
     <string name="action_back">Назад</string>
     <string name="action_cancel">Отмена</string>
@@ -20,6 +25,7 @@
     <string name="action_show">Показать</string>
     <string name="action_switch_server">Сменить сервер</string>
     <string name="action_toggle_theme">Сменить тему</string>
+    <string name="appearance_title">Внешний вид</string>
     <string name="apps_disable_confirm">Выключить %1$s (%2$s)? Данные приложения не удаляются.</string>
     <string name="apps_disable_title">Выключить приложение</string>
     <string name="apps_disabled_msg">Выключено: %1$s</string>
@@ -122,6 +128,7 @@
     <string name="err_maintenance">Сервер в режиме обслуживания</string>
     <string name="err_no_account">Нет активного аккаунта</string>
     <string name="err_not_found">Не найдено</string>
+    <string name="err_orbit_rules">Владелец не разрешил вам это действие в Orbit</string>
     <string name="err_unauthorized">Требуется авторизация (неверный app-пароль?)</string>
     <string name="err_user_not_found">Пользователь не найден</string>
     <string name="error_title">Не получилось</string>
@@ -225,6 +232,10 @@
     <string name="role_settings_only">Делегированные настройки</string>
     <string name="saved">Сохранено</string>
     <string name="saved_item">Сохранено: %1$s</string>
+    <string name="scheme_dusk">Сумерки</string>
+    <string name="scheme_glacier">Ледник</string>
+    <string name="scheme_sage">Шалфей</string>
+    <string name="scheme_sand">Песок</string>
     <string name="section_settings">Параметры</string>
     <string name="servers_add">Добавить сервер</string>
     <string name="servers_check">Проверить связь</string>
@@ -296,6 +307,9 @@
     <string name="sys_versions_retention">Хранение версий</string>
     <string name="sys_webauthn">Вход по WebAuthn</string>
     <string name="test_mail_sent">Тестовое письмо отправлено на %1$s</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_system">Как в системе</string>
     <string name="tile_apps_sub">включение и выключение</string>
     <string name="tile_config_sub">через ncadmin_api</string>
     <string name="tile_groups_count">%1$d групп</string>

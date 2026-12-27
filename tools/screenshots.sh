@@ -56,4 +56,9 @@ shot apps      --es orbit.screen apps    --es orbit.theme DARK
 shot servers   --es orbit.screen servers --es orbit.theme DARK
 shot login     --es orbit.screen login   --es orbit.theme DARK
 
+shot scheme-sage --es orbit.screen settings --es orbit.theme LIGHT --es orbit.scheme SAGE
+shot scheme-sand --es orbit.screen home --es orbit.theme LIGHT --es orbit.scheme SAND
+shot scheme-dusk --es orbit.screen home --es orbit.theme DARK --es orbit.scheme DUSK
+shot readonly  --es orbit.screen home    --es orbit.theme DARK --es orbit.policy readonly
+
 demo exit

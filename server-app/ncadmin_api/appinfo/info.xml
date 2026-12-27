@@ -14,9 +14,14 @@ Small OCS API used by the Orbit Android admin application.
 * Read/write of an allow-listed subset of `config.php` (mail server, logging, trusted domains, ...).
 * Sending a test e-mail.
 
-All endpoints require a member of the `admin` group.
+* Access rules for Orbit (Administration → Orbit): full access, read-only or a custom set of
+  rights per admin, plus a log of the changes made through the app. The rules are edited by
+  the owner, who is set on the server with `occ orbit:owner add <uid>`.
+
+config.php and mail endpoints require a member of the `admin` group. Group admins and
+delegated admins can use the rest within the rights Nextcloud gives them.
     ]]></description>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <licence>agpl</licence>
     <author mail="tomas303@gmail.com">Tomas Popovas</author>
     <namespace>NcAdminApi</namespace>
@@ -27,4 +32,11 @@ All endpoints require a member of the `admin` group.
         <php min-version="8.1" />
         <nextcloud min-version="33" />
     </dependencies>
+    <commands>
+        <command>OCA\NcAdminApi\Command\Owner</command>
+    </commands>
+    <settings>
+        <admin>OCA\NcAdminApi\Settings\Admin</admin>
+        <admin-section>OCA\NcAdminApi\Settings\AdminSection</admin-section>
+    </settings>
 </info>

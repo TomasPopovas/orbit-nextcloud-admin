@@ -84,6 +84,14 @@ class CompanionRepository(private val ocs: OcsClient) {
             isDelegatedAdmin = d.bool("isDelegatedAdmin") ?: false,
             subadminGroups = d.stringList("subadminGroups"),
             authorizedAppConfig = rules,
+            policy = (d["policy"] as? JsonObject)?.let { p ->
+                OrbitPolicy(
+                    supported = true,
+                    mode = p.strOr("mode", OrbitPolicy.MODE_FULL),
+                    perms = p.stringList("perms"),
+                    owners = p.stringList("owners"),
+                )
+            } ?: OrbitPolicy(),
         )
     }
 

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 /**
  * OCS routes: /ocs/v2.php/apps/ncadmin_api/api/v1/...
- * All handlers live in ApiController. config.php and mail endpoints are admin-only;
+ * OCS handlers live in ApiController. config.php and mail endpoints are admin-only;
  * status, me, confirm and app config are also open to group admins and delegated admins.
  */
 return [
+    // Web page Administration → Orbit (admins only, changes by the owner only)
+    'routes' => [
+        ['name' => 'policy#set',   'url' => '/policy', 'verb' => 'POST'],
+        ['name' => 'policy#audit', 'url' => '/audit',  'verb' => 'GET'],
+    ],
     'ocs' => [
         ['name' => 'api#status',             'url' => '/api/v1/status',            'verb' => 'GET'],
         ['name' => 'api#me',                 'url' => '/api/v1/me',                'verb' => 'GET'],

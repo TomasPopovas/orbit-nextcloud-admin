@@ -57,6 +57,9 @@ import ru.tomas.ncadmin.ui.common.BackButton
 import ru.tomas.ncadmin.ui.common.ConfirmDialog
 import ru.tomas.ncadmin.ui.common.ErrorBox
 import ru.tomas.ncadmin.ui.common.LoadingBox
+import ru.tomas.ncadmin.data.repo.Perm
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
+import ru.tomas.ncadmin.ui.common.ReadOnlyNote
 import ru.tomas.ncadmin.ui.common.ncFactory
 import ru.tomas.ncadmin.ui.common.userMessage
 
@@ -132,6 +135,7 @@ fun AppsScreen(
     vm: AppsViewModel = viewModel(factory = ncFactory { c, _ -> AppsViewModel(c) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val canEdit = LocalAdminRole.current.allows(Perm.APPS)
     val snackbar = remember { SnackbarHostState() }
     var pendingDisable by remember { mutableStateOf<NcApp?>(null) }
 
@@ -163,6 +167,7 @@ fun AppsScreen(
                 state.loading -> LoadingBox()
                 state.error != null -> ErrorBox(state.error!!, onRetry = vm::load)
                 else -> LazyColumn {
+                    if (!canEdit) item { ReadOnlyNote() }
                     items(state.visible, key = { it.id }) { app ->
                         ListItem(
                             headlineContent = { Text(app.name) },
@@ -176,7 +181,7 @@ fun AppsScreen(
                             trailingContent = {
                                 GlassSwitch(
                                     checked = app.enabled,
-                                    enabled = !state.busy && !app.isCore,
+                                    enabled = canEdit && !state.busy && !app.isCore,
                                     onCheckedChange = { on -> if (on) vm.toggle(app, true) else pendingDisable = app },
                                 )
                             },

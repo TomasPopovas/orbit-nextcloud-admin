@@ -12,10 +12,14 @@ import ru.tomas.ncadmin.data.demo.DemoServer
  *
  * orbit.screen: home | users | user:<id> | groups | group:<id> | settings | section:<id> |
  *               system | apps | servers | login
+ * orbit.scheme: GLACIER | SAGE | SAND | DUSK
+ * orbit.policy: full | readonly | custom — access rules of the demo account
  */
 object LaunchOptions {
     @Volatile var screen: String? = null
     @Volatile var theme: String? = null
+    /** Color scheme: GLACIER | SAGE | SAND | DUSK */
+    @Volatile var scheme: String? = null
     /** Hide the navigation bar / tablet taskbar (clean screenshots). */
     @Volatile var immersive: Boolean = false
 
@@ -24,6 +28,8 @@ object LaunchOptions {
         if (intent.getBooleanExtra("orbit.demo", false)) seedDemo(container)
         intent.getStringExtra("orbit.screen")?.let { screen = it }
         intent.getStringExtra("orbit.theme")?.let { theme = it }
+        intent.getStringExtra("orbit.scheme")?.let { scheme = it }
+        intent.getStringExtra("orbit.policy")?.let { DemoServer.policyMode = it }
         immersive = intent.getBooleanExtra("orbit.immersive", false)
     }
 

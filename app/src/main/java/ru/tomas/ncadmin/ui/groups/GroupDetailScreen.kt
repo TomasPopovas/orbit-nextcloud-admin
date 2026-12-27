@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.groups
 
+import ru.tomas.ncadmin.data.repo.Perm
 import ru.tomas.ncadmin.ui.common.LocalAdminRole
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -97,7 +98,7 @@ fun GroupDetailScreen(
                 navigationIcon = { BackButton(onBack) },
                 actions = {
                     // Переименовывать и удалять группы могут только администратор и делегированный администратор
-                    if (group != null && role.canManageGroups) {
+                    if (group != null && role.canManageGroups && role.allows(Perm.GROUPS_MANAGE)) {
                         IconButton(onClick = { showRename = true }) { Icon(Icons.Default.Edit, stringResource(R.string.group_rename)) }
                         if (!group.isProtected) {
                             IconButton(onClick = { showDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error) }
@@ -107,7 +108,7 @@ fun GroupDetailScreen(
             )
         },
         floatingActionButton = {
-            if (group?.canAdd != false) {
+            if (group?.canAdd != false && role.allows(Perm.USERS_GROUPS)) {
                 FloatingActionButton(onClick = { showAdd = true }) { Icon(Icons.Default.PersonAdd, stringResource(R.string.group_add_member)) }
             }
         },
@@ -135,7 +136,7 @@ fun GroupDetailScreen(
                                         tint = if (u.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                                 },
                                 trailingContent = {
-                                    if (group?.canRemove != false) {
+                                    if (group?.canRemove != false && role.allows(Perm.USERS_GROUPS)) {
                                         IconButton(onClick = { memberToRemove = u.id }) { Icon(Icons.Default.RemoveCircleOutline, null) }
                                     }
                                 },

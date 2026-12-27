@@ -17,6 +17,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import ru.tomas.ncadmin.ui.nav.NcAdminNavHost
+import ru.tomas.ncadmin.ui.theme.GlassScheme
 import ru.tomas.ncadmin.ui.theme.LocalThemeState
 import ru.tomas.ncadmin.ui.theme.NcAdminTheme
 import ru.tomas.ncadmin.ui.theme.ThemeMode
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         val forced = LaunchOptions.theme?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
         val saved = forced
             ?: runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM)
+        val savedScheme = GlassScheme.byName(LaunchOptions.scheme ?: prefs.getString("scheme", null))
         if (LaunchOptions.immersive) {
             WindowCompat.getInsetsController(window, window.decorView).apply {
                 systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -39,6 +41,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             var mode by remember { mutableStateOf(saved) }
+            var scheme by remember { mutableStateOf(savedScheme) }
             val systemDark = isSystemInDarkTheme()
             val dark = when (mode) {
                 ThemeMode.SYSTEM -> systemDark
@@ -50,11 +53,20 @@ class MainActivity : ComponentActivity() {
                 val style = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
-            val themeState = ThemeState(mode, dark) { m ->
-                mode = m
-                prefs.edit().putString("theme", m.name).apply()
-            }
-            NcAdminTheme(darkTheme = dark) {
+            val themeState = ThemeState(
+                mode = mode,
+                isDark = dark,
+                scheme = scheme,
+                setScheme = { c ->
+                    scheme = c
+                    prefs.edit().putString("scheme", c.name).apply()
+                },
+                set = { m ->
+                    mode = m
+                    prefs.edit().putString("theme", m.name).apply()
+                },
+            )
+            NcAdminTheme(darkTheme = dark, scheme = scheme) {
                 CompositionLocalProvider(LocalThemeState provides themeState) {
                     NcAdminNavHost()
                 }

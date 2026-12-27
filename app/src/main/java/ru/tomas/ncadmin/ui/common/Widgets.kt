@@ -27,6 +27,17 @@ fun BackButton(onClick: () -> Unit) {
     GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), onClick)
 }
 
+/** Подпись над настройками, которые владелец разрешил этому администратору только смотреть. */
+@Composable
+fun ReadOnlyNote(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.setting_readonly_for_you),
+        style = MaterialTheme.typography.bodySmall,
+        color = Glass.colors.warning,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(top = 8.dp)) { GlassSkeletonList() }

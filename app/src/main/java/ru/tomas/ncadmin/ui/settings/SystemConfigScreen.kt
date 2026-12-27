@@ -58,6 +58,9 @@ import ru.tomas.ncadmin.data.repo.SystemValue
 import ru.tomas.ncadmin.ui.common.BackButton
 import ru.tomas.ncadmin.ui.common.ErrorBox
 import ru.tomas.ncadmin.ui.common.LoadingBox
+import ru.tomas.ncadmin.data.repo.Perm
+import ru.tomas.ncadmin.ui.common.LocalAdminRole
+import ru.tomas.ncadmin.ui.common.ReadOnlyNote
 import ru.tomas.ncadmin.ui.common.ncFactory
 import ru.tomas.ncadmin.ui.common.userMessage
 
@@ -182,6 +185,8 @@ fun SystemConfigScreen(
     vm: SystemConfigViewModel = viewModel(factory = ncFactory { c, _ -> SystemConfigViewModel(c) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val role = LocalAdminRole.current
+    val canEdit = role.allows(Perm.CONFIG)
     val snackbar = remember { SnackbarHostState() }
     var editing by remember { mutableStateOf<SystemValue?>(null) }
 
@@ -194,8 +199,10 @@ fun SystemConfigScreen(
                 title = { Text("config.php") },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    IconButton(onClick = vm::testMail, enabled = !state.busy && !state.companionMissing) {
-                        Icon(Icons.Default.Email, L.s(R.string.sys_test_mail))
+                    if (role.allows(Perm.MAIL)) {
+                        IconButton(onClick = vm::testMail, enabled = !state.busy && !state.companionMissing) {
+                            Icon(Icons.Default.Email, L.s(R.string.sys_test_mail))
+                        }
                     }
                     IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) }
                 },
@@ -218,13 +225,14 @@ fun SystemConfigScreen(
                     title to part
                 }.filter { it.second.isNotEmpty() }
                 LazyColumn {
+                    if (!canEdit) item(key = "readonly") { ReadOnlyNote() }
                     grouped.forEach { (title, items) ->
                         item(key = "h:$title") {
                             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
                         }
                         items(items, key = { it.key }) { sv ->
-                            SystemRow(sv, enabled = !state.busy && !sv.readOnly,
+                            SystemRow(sv, enabled = canEdit && !state.busy && !sv.readOnly,
                                 onToggle = { vm.set(sv.key, it.toString()) }, onEdit = { editing = sv })
                             HorizontalDivider()
                         }

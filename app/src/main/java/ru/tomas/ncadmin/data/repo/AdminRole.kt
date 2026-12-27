@@ -22,6 +22,8 @@ data class AdminRole(
     val subadminGroups: List<String> = emptyList(),
     /** Ключи appconfig делегированных разделов настроек: приложение → точные имена или /regex/. */
     val authorizedAppConfig: Map<String, List<String>> = emptyMap(),
+    /** Правила доступа Orbit на этом сервере (ncadmin_api ≥ 0.3.0). */
+    val policy: OrbitPolicy = OrbitPolicy(),
 ) {
     /** Все пользователи и группы (кроме учётных записей admin). */
     val canManageAllUsers: Boolean get() = isAdmin || isDelegatedAdmin
@@ -31,6 +33,9 @@ data class AdminRole(
     val hasSettings: Boolean get() = isAdmin || authorizedAppConfig.isNotEmpty()
     val hasAnyRights: Boolean get() = canManageUsers || hasSettings
     val isLimited: Boolean get() = !isAdmin
+
+    /** Разрешает ли владелец это действие в Orbit; права самого Nextcloud проверяются отдельно. */
+    fun allows(permission: String): Boolean = policy.allows(permission)
 
     fun canAccessGroup(groupId: String): Boolean = canManageAllUsers || groupId in subadminGroups
 
@@ -51,6 +56,53 @@ data class AdminRole(
             return runCatching { Regex(rule.substring(1, end), options).containsMatchIn(key) }.getOrDefault(false)
         }
     }
+}
+
+/**
+ * Правила доступа, которые владелец задаёт в Nextcloud: «Параметры сервера» → Orbit.
+ * Проверяет их companion на сервере, а приложение по ним прячет запрещённые действия.
+ * По умолчанию (старый companion или нет владельца) разрешено всё.
+ */
+@Serializable
+data class OrbitPolicy(
+    /** Companion умеет управлять доступом (есть страница Orbit в настройках Nextcloud). */
+    val supported: Boolean = false,
+    /** full | readonly | custom */
+    val mode: String = MODE_FULL,
+    val perms: List<String> = emptyList(),
+    val owners: List<String> = emptyList(),
+) {
+    val isReadOnly: Boolean get() = mode == MODE_READONLY || (mode == MODE_CUSTOM && perms.isEmpty())
+    val isRestricted: Boolean get() = mode != MODE_FULL
+
+    fun allows(permission: String): Boolean = when (mode) {
+        MODE_FULL -> true
+        MODE_CUSTOM -> permission in perms
+        else -> false
+    }
+
+    companion object {
+        const val MODE_FULL = "full"
+        const val MODE_READONLY = "readonly"
+        const val MODE_CUSTOM = "custom"
+    }
+}
+
+/** Идентификаторы прав — те же, что в PolicyService companion-приложения. */
+object Perm {
+    const val USERS_CREATE = "users.create"
+    const val USERS_EDIT = "users.edit"
+    const val USERS_PASSWORD = "users.password"
+    const val USERS_QUOTA = "users.quota"
+    const val USERS_DISABLE = "users.disable"
+    const val USERS_DELETE = "users.delete"
+    const val USERS_GROUPS = "users.groups"
+    const val USERS_SUBADMIN = "users.subadmin"
+    const val GROUPS_MANAGE = "groups.manage"
+    const val APPS = "apps"
+    const val CONFIG = "config"
+    const val MAIL = "mail"
+    fun settings(sectionId: String) = "settings.$sectionId"
 }
 
 /**
